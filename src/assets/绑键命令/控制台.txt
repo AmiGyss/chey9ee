@@ -1,0 +1,4 @@
+网络信息 → net_graph 1
+自动切枪 → cl_autowepswitch 0
+预加载 → cl_forcepreload 1
+保存配置 → host_writeconfig

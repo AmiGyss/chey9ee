@@ -1,0 +1,195 @@
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/nunito-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/nunito-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./assets/fonts/nunito-latin-900-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url('./assets/fonts/noto-sans-sc-latin-400-normal.woff2') format('woff2'),
+    url('./assets/fonts/noto-sans-sc-chinese-simplified-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    url('./assets/fonts/noto-sans-sc-latin-500-normal.woff2') format('woff2'),
+    url('./assets/fonts/noto-sans-sc-chinese-simplified-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    url('./assets/fonts/noto-sans-sc-latin-700-normal.woff2') format('woff2'),
+    url('./assets/fonts/noto-sans-sc-chinese-simplified-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'AaShuiYuYuanTi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/AaShuiYuYuanTi-2.ttf') format('truetype');
+}
+
+:root {
+  --bg: #f5f0fa;
+  --bg-deep: #ebe5f5;
+  --card-bg: #fbf7ef;
+  --sidebar-bg: #FAF8F3;
+  --text: #4a3e31;
+  --text-muted: #9a8d7e;
+  --text-h: #3d3126;
+  --border: #ebe3d8;
+  --border-subtle: rgba(122, 106, 86, 0.35);
+  --code-bg: #f0ebf5;
+  --nav-hover: #ede4f8;
+  --nav-active: #b8a5e8;
+  --nav-active-text: #ffffff;
+  --shadow-color: rgba(195, 191, 186, 0.5);
+  --shadow-deep: rgba(100, 80, 160, 0.06);
+  --table-row-a: transparent;
+  --table-row-b: transparent;
+  --dot-color: rgba(138, 100, 200, 0.22);
+
+  --font-heading: 'Nunito', 'Noto Sans SC';
+  --font-body: 'Noto Sans SC', 'Nunito';
+  --mono: 'Noto Sans SC', 'Nunito';
+
+  font: 14px/1.6 var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme="dark"] {
+  --bg: #242333;
+  --bg-deep: #1a1928;
+  --card-bg: #323045;
+  --sidebar-bg: #2D2B3D;
+  --text: #EAE6F0;
+  --text-muted: #A29EBD;
+  --text-h: #ffffff;
+  --border: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.15);
+  --code-bg: #2A2838;
+  --nav-hover: #3a3750;
+  --nav-active: #8C78C6;
+  --nav-active-text: #ffffff;
+  --shadow-color: #1a1928;
+  --shadow-deep: rgba(0, 0, 0, 0.4);
+  --table-row-a: #2A2838;
+  --table-row-b: #323045;
+  --dot-color: rgba(255, 255, 255, 0.05);
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: 0 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+
+html,
+body,
+#root,
+.layout,
+.main,
+aside,
+*,
+*::before,
+*::after,
+svg,
+svg *,
+path,
+circle,
+rect,
+g,
+use {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><path d='M4 4 L14 12 L10 14 L16 20 L13 22 L7 16 L4 20 Z' fill='%23fbf7ef' stroke='%23b8a5e8' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/></svg>") 2 2, auto !important;
+}
+
+.sidebar-waves,
+.sidebar-waves *,
+.sidebar-waves path,
+.sidebar::before,
+.sidebar::after {
+  pointer-events: none !important;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+code {
+  font-family: var(--mono);
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}

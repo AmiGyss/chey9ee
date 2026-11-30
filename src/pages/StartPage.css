@@ -1,0 +1,104 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.start-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(160deg, #F0E6FA 0%, #E6D6F5 50%, #DBC9F0 100%);
+  font-family: 'Noto Sans SC', 'Nunito', 'PingFang SC', system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fruit {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(130, 100, 180, 0.18));
+  animation: floatUpDown ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes floatUpDown {
+  0%, 100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(4deg);
+  }
+}
+
+.start-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.start-title {
+  font-size: clamp(32px, 5.5vw, 72px);
+  font-weight: 900;
+  color: #5B3A8C;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  text-shadow:
+    2px 2px 0 #FFFFFF,
+    4px 4px 0 rgba(139, 102, 180, 0.35),
+    6px 8px 20px rgba(139, 102, 180, 0.25);
+}
+
+.caret {
+  display: inline-block;
+  color: #8B66B4;
+  margin-left: 2px;
+  font-weight: 400;
+}
+
+.caret.blink {
+  animation: caretBlink 0.9s step-end infinite;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.start-btn {
+  padding: 18px 56px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #B8A5E8 0%, #8B66B4 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #6B4794,
+    0 10px 24px rgba(139, 102, 180, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+  letter-spacing: 2px;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #6B4794,
+    0 14px 28px rgba(139, 102, 180, 0.42);
+}
+
+.start-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #6B4794,
+    0 4px 10px rgba(139, 102, 180, 0.3);
+}

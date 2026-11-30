@@ -1,0 +1,7 @@
+控制台{
+cl_download_community_skins 1; cl_skin_community_download_url "https://skins.ddstats.tw/";
+}
+
+聊天框{
+
+}

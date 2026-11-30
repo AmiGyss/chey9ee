@@ -1,0 +1,86 @@
+哀哉 oop → emote 0
+感叹 exclamation → emote 1
+爱心 hearts → emote 2
+汗滴 drop → emote 3
+缄默 dotdot → emote 4
+闻歌 music → emote 5
+抱歉 sorry → emote 6
+懵鬼 ghost → emote 7
+爆筋 sushi → emote 8
+炸毛 splattee → emote 9
+魔鬼 deviltee → emote 10
+恶言 zomg → emote 11
+困觉 zzz → emote 12
+惊疑 wtf → emote 13
+笑眼 eyes → emote 14
+问号 question → emote 15
+
+
+
+常用
+指令		作用							备注
+swap	和另一个tee互换位置和状态		钩子强度不互换
+map	投票换地图
+points	查询玩家分数
+rank		查询玩家排名
+teamrank	查询队伍排名
+w		私聊玩家
+ninjajetpack	忍者状态喷气背包
+spec	无体积观战					结束观战会重置钩子强度
+timeout	设置超时保护
+top		查询全球排名和区域排名
+
+队伍
+指令		作用							备注
+team	加入队伍		队伍数字随服务器改变，为0时退出队伍
+team0mode	使队伍像在队伍0时一样
+lock		锁队伍 		队外玩家无法新加入
+invite	邀请玩家进入已锁队伍
+practice	练习模式	
+save  	存档		保留队伍进度且所有人返回起点
+load	读档
+
+练习模式
+指令		作用							备注
+unsolo	退出单人模
+r	返回上一个安全位置
+tp	传送至屏幕中心位置
+tc	传送至准心位置
+lasttp	传送回上一次传送位置
+endless	开启无限钩模式
+infjump	开启无限跳模式
+jetpack	开启喷气背包模式
+shotgun	给予霰弹枪
+grenade	给予榴弹炮
+laser	给予激光枪
+ninja	开启忍者模式
+weapons	给予所有武器
+invincible	开启无敌模式
+
+
+按键				指令名
+~`波浪			grave
+-_减号			minus
+=+等号			equals
+[{左中括号		leftbracket
+]}右中括号		rightbracket
+\|反斜杠			backslash
+;:分号			semicolon
+'"引号			apostrophe
+,<逗号			comma	
+.>句号			period
+/?斜杠			slash
+
+鼠标左键			mouse1
+鼠标右键			mouse2
+鼠标中键			mouse3
+鼠标后侧键		mouse4
+鼠标前侧键		mouse5
+滚轮上滚			mousewheelup
+滚轮下滚			mousewheeldown
+
+
+
+Moon Pie: <(°0°)>这么强？
+Yes!Yes!Yes!:D
+No!No!No!:(😭😭😭
