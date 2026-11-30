@@ -46,44 +46,44 @@ const navGroups = [
         tabs: ['皮肤', '武器', '表情', '光标', '箭头', '背景', '其它'],
         cardsByTab: {
           皮肤: [
-            { label: 'Juzi', img: juziImg },
-            { label: 'Juzi_x_ninja', img: juziNinjaImg },
-            { label: 'Mangguo', img: mangguoImg },
-            { label: 'Qiez', img: qiezImg },
-            { label: 'Qiezi5.3', img: qiezi53Img },
-            { label: 'Qiezi_glow', img: qieziGlowImg },
-            { label: 'Qiezi_x_ninja', img: qieziNinjaImg },
-            { label: 'Taozi', img: taoziImg },
-            { label: 'yiup_pig', img: yiupPigImg },
-            { label: 'yiupig2', img: yiupig2Img },
+            { label: 'Juzi', img: juziImg, file: '/downloads/材质/皮肤/Juzi.png' },
+            { label: 'Juzi_x_ninja', img: juziNinjaImg, file: '/downloads/材质/皮肤/Juzi_x_ninja.png' },
+            { label: 'Mangguo', img: mangguoImg, file: '/downloads/材质/皮肤/Mangguo.png' },
+            { label: 'Qiez', img: qiezImg, file: '/downloads/材质/皮肤/Qiez.png' },
+            { label: 'Qiezi5.3', img: qiezi53Img, file: '/downloads/材质/皮肤/Qiezi5.3.png' },
+            { label: 'Qiezi_glow', img: qieziGlowImg, file: '/downloads/材质/皮肤/Qiezi_glow.png' },
+            { label: 'Qiezi_x_ninja', img: qieziNinjaImg, file: '/downloads/材质/皮肤/Qiezi_x_ninja.png' },
+            { label: 'Taozi', img: taoziImg, file: '/downloads/材质/皮肤/Taozi.png' },
+            { label: 'yiup_pig', img: yiupPigImg, file: '/downloads/材质/皮肤/yiup_pig.png' },
+            { label: 'yiupig2', img: yiupig2Img, file: '/downloads/材质/皮肤/yiupig2.png' },
           ],
           武器: [
-            { label: 'Focus+.4K', img: focus4kImg },
-            { label: 'fishgame_kinmn', img: fishgameKinmnImg },
+            { label: 'Focus+.4K', img: focus4kImg, file: '/downloads/材质/武器/Focus+.4K.png' },
+            { label: 'fishgame_kinmn', img: fishgameKinmnImg, file: '/downloads/材质/武器/fishgame_kinmn.png' },
           ],
           表情: [
-            { label: 'coloar', img: coloarImg },
+            { label: 'coloar', img: coloarImg, file: '/downloads/材质/表情/coloar.png' },
           ],
           光标: [
-            { label: 'gui_cursor', img: guiCursorImg },
-            { label: 'purple', img: purpleImg },
-            { label: 'trianglecursor', img: trianglecursorImg },
+            { label: 'gui_cursor', img: guiCursorImg, file: '/downloads/材质/光标/gui_cursor.png' },
+            { label: 'purple', img: purpleImg, file: '/downloads/材质/光标/purple.png' },
+            { label: 'trianglecursor', img: trianglecursorImg, file: '/downloads/材质/光标/trianglecursor.png' },
           ],
           箭头: [
-            { label: '自制', img: homemadeArrowImg },
-            { label: '箭头4', img: arrow4Img },
+            { label: '自制', img: homemadeArrowImg, file: '/downloads/材质/箭头/自制.png' },
+            { label: '箭头4', img: arrow4Img, file: '/downloads/材质/箭头/箭头4.png' },
           ],
           背景: [
-            { label: '蓝粉星星', img: bluePinkStarsPreviewImg, file: '/downloads/蓝粉星星.map' },
+            { label: '蓝粉星星', img: bluePinkStarsPreviewImg, file: '/downloads/材质/背景/蓝粉星星.map' },
           ],
           其它: [
-            { label: 'Harmony-hud-08', img: harmonyHudImg },
-            { label: 'Gaze-extras-04', img: gazeExtrasImg },
-            { label: '爱心', img: heartOtherImg },
-            { label: 'strong_weak', img: strongWeakImg },
-            { label: 'hud', img: hudImg },
-            { label: '闪3', img: flash3Img },
-            { label: '星', img: starOtherImg },
+            { label: 'Harmony-hud-08', img: harmonyHudImg, file: '/downloads/材质/其它/Harmony-hud-08.png' },
+            { label: 'Gaze-extras-04', img: gazeExtrasImg, file: '/downloads/材质/其它/Gaze-extras-04.png' },
+            { label: '爱心', img: heartOtherImg, file: '/downloads/材质/其它/爱心.png' },
+            { label: 'strong_weak', img: strongWeakImg, file: '/downloads/材质/其它/strong_weak.png' },
+            { label: 'hud', img: hudImg, file: '/downloads/材质/其它/hud.png' },
+            { label: '闪3', img: flash3Img, file: '/downloads/材质/其它/闪3.png' },
+            { label: '星', img: starOtherImg, file: '/downloads/材质/其它/星.png' },
           ],
         },
       },
@@ -675,18 +675,20 @@ function App() {
           ) : (
             <>
               <div className="card-grid">
-              {currentData.map((card, idx) => (
+              {currentData.map((card) => (
                 <div
-                  key={idx}
+                  key={`${activeTab}-${card.label}`}
                   className={`skin-card${activeTab === '背景' ? ' bg-card' : ''}`}
                   onClick={() => setSelectedCard(card)}
                 >
                   <div className="card-preview">
                     <img
+                      key={card.img}
                       className="card-img"
                       src={card.img}
                       alt={card.label}
-                      loading="lazy"
+                      loading="eager"
+                      onLoad={(e) => e.currentTarget.classList.add('card-img-loaded')}
                     />
                   </div>
                   <div className="card-footer">

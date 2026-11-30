@@ -1415,11 +1415,6 @@ html[data-theme="dark"] .disclaimer {
   overflow: hidden;
 }
 
-.card-emoji {
-  font-size: min(60%, 120px);
-  line-height: 1;
-}
-
 .card-img {
   position: absolute;
   inset: 0;
@@ -1427,6 +1422,13 @@ html[data-theme="dark"] .disclaimer {
   height: 100%;
   object-fit: contain;
   display: block;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card-img-loaded {
+  opacity: 1;
 }
 
 .card-footer {
