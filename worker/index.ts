@@ -1,17 +1,25 @@
 import { createClient } from '@supabase/supabase-js';
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '86400',
+};
+
 export default {
   async fetch(request: Request, env: any): Promise<Response> {
-    const url = new URL(request.url);
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    };
-
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
+
+    const url = new URL(request.url);
+
+    const jsonCors = (obj: any, status = 200) =>
+      new Response(JSON.stringify(obj), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
 
     try {
       const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
@@ -23,11 +31,8 @@ export default {
           .order('created_at', { ascending: false });
 
         if (error) {
-          console.error('[GET /api/comments] Supabase error:', error.message);
-          return new Response(JSON.stringify({ error: error.message }), {
-            status: 500,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          console.error('[GET] Supabase error:', error.message);
+          return jsonCors({ error: error.message }, 500);
         }
 
         const all = (data || []).map((r: any) => ({ ...r, replies: [] }));
@@ -42,29 +47,21 @@ export default {
           }
         }
 
-        return new Response(JSON.stringify(roots), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return jsonCors(roots);
       }
 
       if (url.pathname === '/api/comments' && request.method === 'POST') {
         const authHeader = request.headers.get('Authorization');
         if (!authHeader?.startsWith('Bearer ')) {
-          return new Response(JSON.stringify({ error: '未登录' }), {
-            status: 401,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          return jsonCors({ error: '未登录' }, 401);
         }
 
         const token = authHeader.slice(7);
         const { data: userData, error: authError } = await supabase.auth.getUser(token);
 
         if (authError || !userData.user) {
-          console.error('[POST /api/comments] Auth error:', authError?.message || 'no user');
-          return new Response(JSON.stringify({ error: '身份验证失败' }), {
-            status: 401,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          console.error('[POST] Auth error:', authError?.message || 'no user');
+          return jsonCors({ error: '身份验证失败' }, 401);
         }
 
         const user = userData.user;
@@ -73,11 +70,7 @@ export default {
         try {
           body = await request.json();
         } catch (e: any) {
-          console.error('[POST /api/comments] JSON parse error:', e?.message);
-          return new Response(JSON.stringify({ error: '请求体不是合法 JSON' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          return jsonCors({ error: '请求体不是合法 JSON' }, 400);
         }
 
         const { content, parent_id = null } = body;
@@ -87,15 +80,8 @@ export default {
         const avatar_url = user.user_metadata?.avatar_url || null;
 
         if (!content || !content.trim()) {
-          return new Response(JSON.stringify({ error: '留言内容不能为空' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          return jsonCors({ error: '留言内容不能为空' }, 400);
         }
-
-        console.log('[POST /api/comments] inserting:', JSON.stringify({
-          user_id: user.id, name, avatar_url, content: content.trim(), parent_id,
-        }));
 
         const { data: inserted, error: insertError } = await supabase
           .from('comments')
@@ -110,18 +96,11 @@ export default {
           .single();
 
         if (insertError) {
-          console.error('[POST /api/comments] Insert error:', insertError.message);
-          console.error('[POST /api/comments] Full error:', JSON.stringify(insertError));
-          return new Response(JSON.stringify({ error: insertError.message }), {
-            status: 500,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          console.error('[POST] Insert error:', insertError.message);
+          return jsonCors({ error: insertError.message }, 500);
         }
 
-        return new Response(JSON.stringify({ message: '留言成功', data: inserted }), {
-          status: 201,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return jsonCors({ message: '留言成功', data: inserted }, 201);
       }
 
       if (url.pathname.startsWith('/api/comments/') && request.method === 'DELETE') {
@@ -129,20 +108,14 @@ export default {
         const authHeader = request.headers.get('Authorization');
 
         if (!authHeader?.startsWith('Bearer ')) {
-          return new Response(JSON.stringify({ error: '未登录' }), {
-            status: 401,
-            headers: corsHeaders,
-          });
+          return jsonCors({ error: '未登录' }, 401);
         }
 
         const token = authHeader.slice(7);
         const { data: userData, error: authError } = await supabase.auth.getUser(token);
 
         if (authError || !userData.user) {
-          return new Response(JSON.stringify({ error: '身份验证失败' }), {
-            status: 401,
-            headers: corsHeaders,
-          });
+          return jsonCors({ error: '身份验证失败' }, 401);
         }
 
         const user = userData.user;
@@ -154,17 +127,11 @@ export default {
           .single();
 
         if (fetchError || !comment) {
-          return new Response(JSON.stringify({ error: '留言不存在' }), {
-            status: 404,
-            headers: corsHeaders,
-          });
+          return jsonCors({ error: '留言不存在' }, 404);
         }
 
         if (comment.user_id !== user.id) {
-          return new Response(JSON.stringify({ error: '你没有权限删除这条留言' }), {
-            status: 403,
-            headers: corsHeaders,
-          });
+          return jsonCors({ error: '你没有权限删除这条留言' }, 403);
         }
 
         const { error: deleteError } = await supabase
@@ -174,26 +141,16 @@ export default {
 
         if (deleteError) {
           console.error('[DELETE] error:', deleteError.message);
-          return new Response(JSON.stringify({ error: deleteError.message }), {
-            status: 500,
-            headers: corsHeaders,
-          });
+          return jsonCors({ error: deleteError.message }, 500);
         }
 
-        return new Response(JSON.stringify({ message: '删除成功' }), {
-          status: 200,
-          headers: corsHeaders,
-        });
+        return jsonCors({ message: '删除成功' });
       }
 
-      return new Response('Not Found', { status: 404 });
+      return jsonCors({ error: 'Not Found' }, 404);
     } catch (e: any) {
       console.error('[WORKER UNCAUGHT]', e?.message);
-      console.error('[WORKER UNCAUGHT] stack:', e?.stack);
-      return new Response(JSON.stringify({ error: e?.message || '未知服务端错误' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonCors({ error: e?.message || '未知服务端错误' }, 500);
     }
   },
 };
