@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Modal, Button, Tooltip } from 'animal-island-ui'
 import { LockIcon, SpinnerIcon } from 'naive-icons'
-import './Guestbook.css'
 
 const API_BASE = 'http://localhost:8787'
 

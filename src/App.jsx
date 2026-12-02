@@ -4,7 +4,6 @@ import 'animal-island-ui/style'
 import { supabase } from './supabase'
 import OpeningPage from './OpeningPage'
 import Guestbook from './pages/Guestbook'
-import './pages/Guestbook.css'
 import siteData, {
   navGroups as siteNavGroups,
   copywritingData as siteCopywritingData,
