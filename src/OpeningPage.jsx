@@ -135,7 +135,7 @@ export default function OpeningPage({ onStartLoading }) {
         </h1>
         <p className="opening-subtitle">
           {subtitleDisplayed}
-          {!typingDone && <span className="opening-cursor">|</span>}
+          <span className="opening-cursor">|</span>
         </p>
 
         <button

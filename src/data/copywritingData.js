@@ -40,11 +40,13 @@ export const copywritingData = {
     { subGroup: '他大残', code: '他大残: (◍ゝω╹◍)✧' },
     { subGroup: '百事', code: '2026-10-21 03:49:24 I chat/all: lovePepsi: 我手感火热' },
     { subGroup: '百事', code: 'love_Pepsi :  香香软软的小残残蛋糕' },
+    { subGroup: '百事', code: 'love_Pepsi :  2026-12-02 19:03:45 I chat/all: lovePepsi: 他大残: 红颜祸水' },
     { subGroup: '焖派', code: 'Moon Pie: <(°0°)>这么强？' },
     { subGroup: '焖派', code: '2026-11-29 20:05:40 I chat/all: Moon Pie: 他大残: 好菜' },
     { subGroup: '坨坨', code: '2026-10-19 21:47:36 I chat/all: 坨坨: 大餐出去开房了' },
     { subGroup: '坨坨', code: '2026-10-29 00:53:10 I chat/all: 坨坨: 大残拉臭臭了' },
     { subGroup: '其它', code: '2026-10-17 19:06:50 I chat/all: Sao Pie: 我不会再给他大残好脸色' },
     { subGroup: '其它', code: '2026-10-29 20:02:59 I chat/all: 森屿: 他大残: 滚出去' },
+    { subGroup: '其它', code: '2026-12-01 23:43:53 I chat/all: 太七五: 你看我吊吗' },
   ],
 }

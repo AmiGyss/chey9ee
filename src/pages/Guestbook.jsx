@@ -1,0 +1,347 @@
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { Modal, Button, Tooltip } from 'animal-island-ui'
+import { LockIcon, SpinnerIcon } from 'naive-icons'
+import './Guestbook.css'
+
+const API_BASE = 'http://localhost:8787'
+
+const AVATAR_COLORS = ['#FFB3C1', '#A0C4FF', '#CAFFBF', '#FDFFB6', '#BDB2FF', '#FFC6FF', '#FFADAD', '#9BF6FF']
+
+function formatDate(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return iso
+  const pad = (n) => String(n).padStart(2, '0')
+  const now = new Date()
+  if (d.getFullYear() === now.getFullYear()) {
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  }
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function nameToAvatarColor(name) {
+  const hash = (name || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0)
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
+function renderAvatar(name, url, size = 'md') {
+  if (url) {
+    return <img className={`gb-avatar gb-avatar-${size}`} src={url} alt={name} />
+  }
+  const letter = (name || '?').trim().charAt(0).toUpperCase() || '?'
+  const bg = nameToAvatarColor(name)
+  return (
+    <span
+      className={`gb-avatar gb-avatar-${size} gb-avatar-letter`}
+      style={{ background: bg, color: '#6a4c93' }}
+    >
+      {letter}
+    </span>
+  )
+}
+
+export default function Guestbook({ session, user, username, avatarUrl, openDrawer, handleLogout, showToast }) {
+  const [comments, setComments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [content, setContent] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+
+  const [replyingId, setReplyingId] = useState(null)
+  const [replyContent, setReplyContent] = useState('')
+  const [replySubmitting, setReplySubmitting] = useState(false)
+  const [replyError, setReplyError] = useState('')
+
+  const textareaRef = useRef(null)
+  const autoResize = (el) => {
+    el.style.height = 'auto'
+    el.style.height = el.scrollHeight + 'px'
+  }
+
+  const fetchComments = useCallback(async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/comments`)
+      if (res.ok) {
+        const data = await res.json()
+        setComments(Array.isArray(data) ? data : [])
+      }
+    } catch {
+      setError('')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchComments()
+  }, [fetchComments])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    if (!session) return
+    if (!content.trim()) { setError(''); showToast?.('内容不能为空', 'warning'); return }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          content: content.trim(),
+          name: username,
+          avatar_url: avatarUrl || null,
+        }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || '发布失败')
+      }
+      setContent('')
+      if (textareaRef.current) autoResize(textareaRef.current)
+      await fetchComments()
+    } catch (e) {
+      setError(e.message || '发布失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleReplyToggle = (id) => {
+    if (replyingId === id) {
+      setReplyingId(null)
+      setReplyContent('')
+      setReplyError('')
+    } else {
+      setReplyingId(id)
+      setReplyContent('')
+      setReplyError('')
+    }
+  }
+
+  const handleReplySubmit = async (parentId) => {
+    setReplyError('')
+    if (!session) return
+    if (!replyContent.trim()) { setReplyError(''); showToast?.('回复不能为空', 'warning'); return }
+
+    setReplySubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          content: replyContent.trim(),
+          name: username,
+          avatar_url: avatarUrl || null,
+          parent_id: parentId,
+        }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || '回复失败')
+      }
+      setReplyingId(null)
+      setReplyContent('')
+      await fetchComments()
+    } catch (e) {
+      setReplyError(e.message || '回复失败')
+    } finally {
+      setReplySubmitting(false)
+    }
+  }
+
+  const confirmDelete = async () => {
+    const id = confirmDeleteId
+    if (!id) return
+    setConfirmDeleteId(null)
+    setDeletingId(id)
+    try {
+      const res = await fetch(`${API_BASE}/api/comments/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || '删除失败')
+      }
+      await fetchComments()
+    } catch (e) {
+      alert(e.message || '删除失败')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const canDelete = (c) => user && c.user_id === user.id
+
+  const renderMainComment = (c) => (
+    <div className="gb-main-row">
+      {renderAvatar(c.name, c.avatar_url, 'md')}
+      <div className="gb-main-body">
+        <div className="gb-main-head">
+          <span className="gb-main-name">{c.name || '匿名'}</span>
+          <div className="gb-main-head-right">
+            {canDelete(c) && (
+              <Tooltip title="删除">
+                <button
+                  className="gb-del-btn"
+                  onClick={() => setConfirmDeleteId(c.id)}
+                  disabled={deletingId === c.id}
+                >
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6M14 11v6"/>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                </button>
+              </Tooltip>
+            )}
+            <span className="gb-main-date">{formatDate(c.created_at)}</span>
+          </div>
+        </div>
+        <div className="gb-main-content-row">
+          <p className="gb-main-content">{c.content}</p>
+          {session && (
+            <div className="gb-reply-side">
+              <Button
+                size="small"
+                type="text"
+                className="hover-purple-btn"
+                onClick={() => handleReplyToggle(c.id)}
+              >
+                {replyingId === c.id ? '取消回复' : '回复'}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+
+  const renderReplyRow = (r) => (
+    <div key={r.id} className="gb-reply-row">
+      <span className="gb-reply-name">{r.name || '匿名'}</span>
+      <span className="gb-reply-content">{r.content}</span>
+      {canDelete(r) && (
+        <button
+          className="gb-del-btn gb-del-btn-sm"
+          onClick={() => setConfirmDeleteId(r.id)}
+          disabled={deletingId === r.id}
+          title="删除"
+        >
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      )}
+      <span className="gb-reply-date">{formatDate(r.created_at)}</span>
+    </div>
+  )
+
+  return (
+    <div className="guestbook">
+      {session ? (
+        <form className="guestbook-form" onSubmit={handleSubmit}>
+          {error && <div className="guestbook-error">{error}</div>}
+          <textarea
+            ref={textareaRef}
+            className="guestbook-textarea"
+            placeholder="写点什么吧..."
+            value={content}
+            onChange={(e) => { setContent(e.target.value); autoResize(e.target) }}
+            onInput={(e) => autoResize(e.target)}
+            maxLength={500}
+          />
+          <div className="guestbook-form-foot">
+            <span className="guestbook-counter">{content.length}/500</span>
+            <Button size="middle" disabled={submitting} onClick={handleSubmit} className="send-btn-custom">
+              {submitting ? '发送中...' : '发送'}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="guestbook-form guestbook-form-locked">
+          <p className="guestbook-locked-hint">
+                  <LockIcon size={18} /> 登录以留言
+                </p>
+        </div>
+      )}
+
+      <div className="guestbook-list">
+        {loading ? (
+          <div className="guestbook-empty"><SpinnerIcon className="gb-spinner" size={18} /> 加载中...</div>
+        ) : comments.length === 0 ? (
+          <div className="guestbook-empty">还没有留言，你来发第一条吧~</div>
+        ) : (
+          comments.map((c) => (
+            <div key={c.id} className="gb-thread-card">
+              {renderMainComment(c)}
+
+              {(c.replies && c.replies.length > 0) && (
+                <>
+                  <hr className="gb-thread-divider" />
+                  <div className="gb-replies-list">
+                    {c.replies.map((r) => renderReplyRow(r))}
+                  </div>
+                </>
+              )}
+
+              {replyingId === c.id && session && (
+                <div className="gb-reply-form">
+                  <textarea
+                    className="guestbook-textarea gb-textarea-sm"
+                    placeholder="写回复..."
+                    value={replyContent}
+                    onChange={(e) => setReplyContent(e.target.value)}
+                    maxLength={300}
+                    rows={3}
+                    autoFocus
+                  />
+                  <div className="guestbook-form-foot">
+                    {replyError && <span className="guestbook-error">{replyError}</span>}
+                    <Button
+                      size="small"
+                      type="text"
+                      className="hover-purple-btn"
+                      disabled={replySubmitting}
+                      onClick={() => handleReplySubmit(c.id)}
+                    >
+                      {replySubmitting ? '发送中...' : '回复'}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      <Modal
+        open={confirmDeleteId !== null}
+        variant="game"
+        title="删除确认"
+        typewriter={false}
+        maskClosable
+        onClose={() => setConfirmDeleteId(null)}
+        onOk={confirmDelete}
+      >
+        确定要删除这条留言吗？
+      </Modal>
+    </div>
+  )
+}

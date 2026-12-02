@@ -1,146 +1,99 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
-import { Title, NoData, Loading, Tooltip } from 'animal-island-ui'
+import { Title, NoData, Loading, Tooltip, Drawer, Button, Input, Tabs, Collapse, Upload, notificationOpen, Card, Cursor, Divider, Typewriter } from 'animal-island-ui'
 import 'animal-island-ui/style'
+import { supabase } from './supabase'
 import OpeningPage from './OpeningPage'
-import { copywritingData } from './data/copywritingData'
-import { commonCommands, teamCommands, practiceCommands } from './data/tableData'
-import { keyboardKeys, mouseKeys } from './data/keyboardData'
+import Guestbook from './pages/Guestbook'
+import './pages/Guestbook.css'
+import siteData, {
+  navGroups as siteNavGroups,
+  copywritingData as siteCopywritingData,
+  commonCommands as siteCommonCommands,
+  teamCommands as siteTeamCommands,
+  practiceCommands as sitePracticeCommands,
+  keyboardKeys as siteKeyboardKeys,
+  mouseKeys as siteMouseKeys,
+  EMOTE_CODES,
+} from './data/siteData'
 import avatarImg from './assets/茄子头像.png'
 import lightSubtitleImg from './assets/浅色水印.png'
 import darkSubtitleImg from './assets/深色水印.png'
-import { MoonIcon, SunIcon, MoreHorizontalIcon } from 'naive-icons'
-import juziImg from './assets/材质/皮肤/Juzi.png'
-import juziNinjaImg from './assets/材质/皮肤/Juzi_x_ninja.png'
-import mangguoImg from './assets/材质/皮肤/Mangguo.png'
-import qiezImg from './assets/材质/皮肤/Qiez.png'
-import qiezi53Img from './assets/材质/皮肤/Qiezi5.3.png'
-import qieziGlowImg from './assets/材质/皮肤/Qiezi_glow.png'
-import qieziNinjaImg from './assets/材质/皮肤/Qiezi_x_ninja.png'
-import taoziImg from './assets/材质/皮肤/Taozi.png'
-import yiupPigImg from './assets/材质/皮肤/yiup_pig.png'
-import yiupig2Img from './assets/材质/皮肤/yiupig2.png'
-import focus4kImg from './assets/材质/武器/Focus+.4K.png'
-import fishgameKinmnImg from './assets/材质/武器/fishgame_kinmn.png'
-import coloarImg from './assets/材质/表情/coloar.png'
-import guiCursorImg from './assets/材质/光标/gui_cursor.png'
-import purpleImg from './assets/材质/光标/purple.png'
-import trianglecursorImg from './assets/材质/光标/trianglecursor.png'
-import homemadeArrowImg from './assets/材质/箭头/自制.png'
-import arrow4Img from './assets/材质/箭头/箭头4.png'
-import bluePinkStarsPreviewImg from './assets/材质/背景/蓝粉星星预览.png'
-import harmonyHudImg from './assets/材质/其它/Harmony-hud-08.png'
-import gazeExtrasImg from './assets/材质/其它/Gaze-extras-04.png'
-import heartOtherImg from './assets/材质/其它/爱心.png'
-import strongWeakImg from './assets/材质/其它/strong_weak.png'
-import hudImg from './assets/材质/其它/hud.png'
-import flash3Img from './assets/材质/其它/闪3.png'
-import starOtherImg from './assets/材质/其它/星.png'
+import {
+  MoonIcon, SunIcon, MoreHorizontalIcon,
+  CatIcon, DogIcon, RabbitIcon, BearIcon, FoxIcon, FishIcon, BirdIcon,
+  ButterflyIcon, BeeIcon, LadybugIcon, WhaleIcon, FrogIcon,
+  LeafIcon, FlowerIcon, SunflowerIcon, TreeIcon, CactusIcon, PineTreeIcon, SeedlingIcon,
+  AppleIcon, BananaIcon, CherryIcon, StrawberryIcon, WatermelonIcon, PeachIcon,
+  PearIcon, LemonIcon, MangoIcon, OrangeIcon, GrapeIcon, EggplantIcon,
+  CarrotIcon, CornIcon, CookieIcon, DonutIcon, CakeIcon, IcecreamIcon,
+  CoffeeIcon, BeerIcon, WineIcon,
+  HomeIcon, ChevronDownIcon,
+} from 'naive-icons'
 import './App.css'
 
-const navGroups = [
-  {
-    title: 'DDNet',
-    items: [
-      {
-        label: '皮肤材质',
-        tabs: ['皮肤', '武器', '表情', '光标', '箭头', '背景', '其它'],
-        cardsByTab: {
-          皮肤: [
-            { label: 'Juzi', img: juziImg, file: '/downloads/材质/皮肤/Juzi.png' },
-            { label: 'Juzi_x_ninja', img: juziNinjaImg, file: '/downloads/材质/皮肤/Juzi_x_ninja.png' },
-            { label: 'Mangguo', img: mangguoImg, file: '/downloads/材质/皮肤/Mangguo.png' },
-            { label: 'Qiez', img: qiezImg, file: '/downloads/材质/皮肤/Qiez.png' },
-            { label: 'Qiezi5.3', img: qiezi53Img, file: '/downloads/材质/皮肤/Qiezi5.3.png' },
-            { label: 'Qiezi_glow', img: qieziGlowImg, file: '/downloads/材质/皮肤/Qiezi_glow.png' },
-            { label: 'Qiezi_x_ninja', img: qieziNinjaImg, file: '/downloads/材质/皮肤/Qiezi_x_ninja.png' },
-            { label: 'Taozi', img: taoziImg, file: '/downloads/材质/皮肤/Taozi.png' },
-            { label: 'yiup_pig', img: yiupPigImg, file: '/downloads/材质/皮肤/yiup_pig.png' },
-            { label: 'yiupig2', img: yiupig2Img, file: '/downloads/材质/皮肤/yiupig2.png' },
-          ],
-          武器: [
-            { label: 'Focus+.4K', img: focus4kImg, file: '/downloads/材质/武器/Focus+.4K.png' },
-            { label: 'fishgame_kinmn', img: fishgameKinmnImg, file: '/downloads/材质/武器/fishgame_kinmn.png' },
-          ],
-          表情: [
-            { label: 'coloar', img: coloarImg, file: '/downloads/材质/表情/coloar.png' },
-          ],
-          光标: [
-            { label: 'gui_cursor', img: guiCursorImg, file: '/downloads/材质/光标/gui_cursor.png' },
-            { label: 'purple', img: purpleImg, file: '/downloads/材质/光标/purple.png' },
-            { label: 'trianglecursor', img: trianglecursorImg, file: '/downloads/材质/光标/trianglecursor.png' },
-          ],
-          箭头: [
-            { label: '自制', img: homemadeArrowImg, file: '/downloads/材质/箭头/自制.png' },
-            { label: '箭头4', img: arrow4Img, file: '/downloads/材质/箭头/箭头4.png' },
-          ],
-          背景: [
-            { label: '蓝粉星星', img: bluePinkStarsPreviewImg, file: '/downloads/材质/背景/蓝粉星星.map' },
-          ],
-          其它: [
-            { label: 'Harmony-hud-08', img: harmonyHudImg, file: '/downloads/材质/其它/Harmony-hud-08.png' },
-            { label: 'Gaze-extras-04', img: gazeExtrasImg, file: '/downloads/材质/其它/Gaze-extras-04.png' },
-            { label: '爱心', img: heartOtherImg, file: '/downloads/材质/其它/爱心.png' },
-            { label: 'strong_weak', img: strongWeakImg, file: '/downloads/材质/其它/strong_weak.png' },
-            { label: 'hud', img: hudImg, file: '/downloads/材质/其它/hud.png' },
-            { label: '闪3', img: flash3Img, file: '/downloads/材质/其它/闪3.png' },
-            { label: '星', img: starOtherImg, file: '/downloads/材质/其它/星.png' },
-          ],
-        },
-      },
-      {
-        label: '绑键命令',
-        type: 'code',
-        tabs: ['控制台', '聊天框'],
-        codeByTab: {
-          控制台: [
-            { label: '社区皮肤下载', code: 'cl_download_community_skins 1; cl_skin_community_download_url "https://skins.ddstats.tw/"' },
-          ],
-          聊天框: [
-            { label: '聊天', code: '按下 T 键打开聊天框', group: '基本操作' },
-            { label: '队伍', code: '按下 U 键打开队伍聊天', group: '基本操作' },
-            { label: '全局', code: '按下 Y 键打开全局聊天', group: '基本操作' },
-            { label: '私聊', code: '按下 F 键打开私聊', group: '高级功能' },
-            { label: '好友', code: '按下 O 键打开好友列表', group: '高级功能' },
-            { label: '设置', code: '按下 ESC 键打开设置', group: '高级功能' },
-          ],
-        },
-      },
-      {
-        label: '复制文案',
-        type: 'code',
-        tabs: ['经典', '求救', '夸赞', '负面', '嘴硬', '乱回', '引用'],
-      },
-    ],
-  },
-  {
-    title: 'Minecraft',
-    items: [],
-  },
+const GUEST_ICONS = [
+  CatIcon, DogIcon, RabbitIcon, BearIcon, FoxIcon, FishIcon, BirdIcon,
+  ButterflyIcon, BeeIcon, LadybugIcon, WhaleIcon, FrogIcon,
+  LeafIcon, FlowerIcon, SunflowerIcon, TreeIcon, CactusIcon, PineTreeIcon, SeedlingIcon,
+  AppleIcon, BananaIcon, CherryIcon, StrawberryIcon, WatermelonIcon, PeachIcon,
+  PearIcon, LemonIcon, MangoIcon, OrangeIcon, GrapeIcon, EggplantIcon,
+  CarrotIcon, CornIcon, CookieIcon, DonutIcon, CakeIcon, IcecreamIcon,
+  CoffeeIcon, BeerIcon, WineIcon,
 ]
+const GuestAvatarIcon = GUEST_ICONS[Math.floor(Math.random() * GUEST_ICONS.length)]
 
 const INTRO_NAV = '__intro__'
 
 function App() {
   const [showOpening, setShowOpening] = useState(true)
   const [loadingActive, setLoadingActive] = useState(false)
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') === 'dark')
+
+  const toggleTheme = () => {
+    const next = !darkMode
+    setDarkMode(next)
+    document.documentElement.classList.toggle('dark', next)
+    localStorage.setItem('theme', next ? 'dark' : 'light')
+  }
   const [activeNav, setActiveNav] = useState(INTRO_NAV)
   const [activeTab, setActiveTab] = useState('皮肤')
   const [activeSubTab, setActiveSubTab] = useState(0)
+  const [subTabMap, setSubTabMap] = useState({})
   const [savedTabs, setSavedTabs] = useState({})
   const [toast, setToast] = useState(null)
   const [toastLeaving, setToastLeaving] = useState(false)
   const [selectedCard, setSelectedCard] = useState(null)
+
+  const [expandedGroups, setExpandedGroups] = useState(() =>
+    Object.fromEntries(siteNavGroups.map(g => [g.title, g.defaultExpanded ?? true]))
+  )
+
+  const toggleGroup = (title) => {
+    setExpandedGroups(prev => ({ ...prev, [title]: !prev[title] }))
+  }
+
+  const [session, setSession] = useState(null)
+  const [user, setUser] = useState(null)
+  const [username, setUsername] = useState('')
+  const [drawerMode, setDrawerMode] = useState(null)
+  const [authUsername, setAuthUsername] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authCode, setAuthCode] = useState('')
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authAvatarFile, setAuthAvatarFile] = useState(null)
+  const [authAvatarPreview, setAuthAvatarPreview] = useState('')
+  const [authUploadingAvatar, setAuthUploadingAvatar] = useState(false)
+  const [avatarPopoverOpen, setAvatarPopoverOpen] = useState(false)
+  const [avatarUploading, setAvatarUploading] = useState(false)
+
+  const avatarPopoverRef = useRef(null)
 
   const scrollRef = useRef(null)
   const scrollPositions = useRef({})
 
   const scrollKey = (nav, tab) => `${nav}::${tab}`
   const isIntro = activeNav === INTRO_NAV
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
-  }, [darkMode])
+  const avatarUrl = user?.user_metadata?.avatar_url || ''
 
   useLayoutEffect(() => {
     const el = scrollRef.current
@@ -168,11 +121,115 @@ function App() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') setSelectedCard(null)
+      if (e.key === 'Escape') {
+        setSelectedCard(null)
+        closeDrawer()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setUser(data.session?.user ?? null)
+      setUsername(data.session?.user?.user_metadata?.name ?? '')
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s)
+      setUser(s?.user ?? null)
+      setUsername(s?.user?.user_metadata?.name ?? '')
+    })
+    return () => sub?.subscription.unsubscribe?.()
+  }, [])
+
+  const openDrawer = (mode) => {
+    setDrawerMode(mode)
+    setAuthUsername('')
+    setAuthPassword('')
+    setAuthCode('')
+    setAuthAvatarFile(null)
+    setAuthAvatarPreview('')
+    setAuthUploadingAvatar(false)
+  }
+
+  const closeDrawer = () => {
+    setDrawerMode(null)
+    setAuthAvatarFile(null)
+    setAuthAvatarPreview('')
+    setAuthUploadingAvatar(false)
+  }
+
+  const handleAvatarPick = (file) => {
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      notificationOpen({ message: '图片不能超过 2MB', type: 'warning', position: 'bottomRight' })
+      return false
+    }
+    const url = URL.createObjectURL(file)
+    setAuthAvatarFile(file)
+    setAuthAvatarPreview(url)
+    return false
+  }
+
+  const handleRemoveAvatar = () => {
+    setAuthAvatarFile(null)
+    if (authAvatarPreview) URL.revokeObjectURL(authAvatarPreview)
+    setAuthAvatarPreview('')
+  }
+
+  useEffect(() => {
+    if (!avatarPopoverOpen) return
+    const onDocClick = (e) => {
+      if (avatarPopoverRef.current && !avatarPopoverRef.current.contains(e.target)) {
+        setAvatarPopoverOpen(false)
+      }
+    }
+    const onEsc = (e) => {
+      if (e.key === 'Escape') setAvatarPopoverOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    document.addEventListener('keydown', onEsc)
+    return () => {
+      document.removeEventListener('mousedown', onDocClick)
+      document.removeEventListener('keydown', onEsc)
+    }
+  }, [avatarPopoverOpen])
+
+  const handleAvatarUpload = async (file) => {
+    if (!file) return false
+    if (file.size > 2 * 1024 * 1024) {
+      notificationOpen({ message: '图片不能超过 2MB', type: 'warning', position: 'topRight' })
+      return false
+    }
+    setAvatarUploading(true)
+    try {
+      const uid = user?.id || 'anon'
+      const ext = file.name.split('.').pop() || 'png'
+      const filePath = `${uid}/${Date.now()}.${ext}`
+      const { error: upErr } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true })
+      if (upErr) throw upErr
+
+      const { data: pubData } = supabase.storage.from('avatars').getPublicUrl(filePath)
+      const newUrl = pubData?.publicUrl || ''
+
+      const { error: updErr } = await supabase.auth.updateUser({
+        data: { avatar_url: newUrl },
+      })
+      if (updErr) throw updErr
+
+      notificationOpen({ message: '头像已更新~', type: 'success', position: 'topRight' })
+      setAvatarPopoverOpen(false)
+    } catch (e) {
+      notificationOpen({ message: e.message || '头像更新失败', type: 'warning', position: 'topRight' })
+    } finally {
+      setAvatarUploading(false)
+    }
+    return false
+  }
 
   const handleDownload = async (card, e) => {
     e.stopPropagation()
@@ -196,18 +253,19 @@ function App() {
     }
   }
 
-  const currentItem = isIntro ? null : navGroups
+  const currentItem = isIntro ? null : siteNavGroups
     .flatMap((g) => g.items)
     .find((i) => i.label === activeNav)
-  const currentTabs = currentItem?.tabs ?? []
-  const isCodeType = currentItem?.type === 'code'
-  const isCopyPage = activeNav === '复制文案'
-  const isBindPage = activeNav === '绑键命令'
-  const currentData = isCopyPage
-    ? (copywritingData[activeTab] ?? [])
-    : isCodeType
-      ? (currentItem?.codeByTab?.[activeTab] ?? [])
-      : (currentItem?.cardsByTab?.[activeTab] ?? [])
+  const currentLayoutType = currentItem?.layoutType
+  const currentTabObjs = currentItem?.tabs ?? []
+  const currentTabLabels = currentTabObjs.map((t) => t.label)
+  const activeTabObj = currentTabObjs.find((t) => t.label === activeTab) ?? null
+  const currentData = activeTabObj?.items ?? []
+  const currentRenderType = activeTabObj?.renderType ?? null
+  const isGuestbook = currentLayoutType === 'guestbook'
+  const isCopywriting = currentLayoutType === 'copywriting'
+  const isBindPage = currentLayoutType === 'bind'
+  const isSkinCards = currentLayoutType === 'skin-cards'
 
   const handleCopy = async (text) => {
     try {
@@ -255,13 +313,160 @@ function App() {
     }, 350)
   }
 
+  const handleLogin = async () => {
+    if (!authUsername.trim() || !authPassword) {
+      notificationOpen({ message: '请填写用户名和密码', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    setAuthLoading(true)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: `${authUsername.trim()}@guest.local`,
+        password: authPassword,
+      })
+      if (error) throw error
+      closeDrawer()
+    } catch (e) {
+      notificationOpen({ message: e.message || '登录失败', type: 'warning', position: 'bottomRight' })
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  const handleRegister = async () => {
+    const USERNAME_RE = /^[a-zA-Z0-9_.*-]+$/
+    if (!authUsername.trim()) {
+      notificationOpen({ message: '请填写用户名', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    if (!USERNAME_RE.test(authUsername.trim())) {
+      notificationOpen({ message: '用户名格式错误', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    if (!authPassword) {
+      notificationOpen({ message: '请填写密码', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    if (authPassword.length < 6) {
+      notificationOpen({ message: '密码至少 6 位', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    if (!authCode.trim()) {
+      notificationOpen({ message: '请填写邀请码', type: 'warning', position: 'bottomRight' })
+      return
+    }
+    setAuthLoading(true)
+    try {
+      const code = authCode.trim()
+      const expectedUrl = `https://kihqlvhgbtfmsyzpnceq.supabase.co/rest/v1/registration_codes?code=eq.${encodeURIComponent(code)}&select=code`
+      console.log('[注册调试] 邀请码:', code)
+      console.log('[注册调试] 完整请求 URL:', expectedUrl)
+      const { data: codeRow, error: codeErr } = await supabase
+        .from('registration_codes')
+        .select('code')
+        .eq('code', code)
+        .maybeSingle()
+      console.log('[注册调试] data:', codeRow, '| error:', codeErr)
+      if (codeErr) throw codeErr
+      if (!codeRow) throw new Error('邀请码错误')
+
+      const signUpPayload = {
+        email: `${authUsername.trim()}@guest.local`,
+        password: authPassword,
+        options: { data: { name: authUsername.trim() } },
+      }
+
+      const { data, error } = await supabase.auth.signUp(signUpPayload)
+      if (error) throw error
+      if (!data.user) throw new Error('注册失败，请重试')
+
+      let finalAvatarUrl = ''
+      if (authAvatarFile) {
+        setAuthUploadingAvatar(true)
+        const fileExt = authAvatarFile.name.split('.').pop() || 'png'
+        const filePath = `${data.user.id}-${Date.now()}.${fileExt}`
+        const { error: upErr } = await supabase.storage
+          .from('avatars')
+          .upload(filePath, authAvatarFile, { upsert: true })
+        if (upErr) throw upErr
+        const { data: pubData } = supabase.storage.from('avatars').getPublicUrl(filePath)
+        finalAvatarUrl = pubData?.publicUrl || ''
+      }
+
+      const { error: updErr } = await supabase.auth.updateUser({
+        data: { name: authUsername.trim(), avatar_url: finalAvatarUrl },
+      })
+      if (updErr) throw updErr
+
+      if (!data.session) {
+        notificationOpen({ message: '注册成功，请检查邮箱完成验证后再登录（或你的 Supabase 关闭了邮箱验证）', type: 'warning', position: 'bottomRight' })
+        return
+      }
+      closeDrawer()
+    } catch (e) {
+      const msg = (e.message || '').toLowerCase()
+      let text = e.message || '注册失败'
+      if (msg.includes('invalid path') || msg.includes('邀请码无效') || msg.includes('邀请码错误')) {
+        text = '邀请码错误'
+      }
+      notificationOpen({ message: text, type: 'warning', position: 'bottomRight' })
+    } finally {
+      setAuthLoading(false)
+      setAuthUploadingAvatar(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+  }
+
+  const renderEmoteTable = () => {
+    const rows = []
+    for (let i = 0; i < EMOTE_CODES.length; i += 2) {
+      const left = EMOTE_CODES[i]
+      const right = EMOTE_CODES[i + 1] || null
+      rows.push(
+        <tr key={i}>
+          <td className="table-label">{left.zh}<br />{left.en}</td>
+          <td className="table-code">emote {left.code}</td>
+          <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(`bind x emote ${left.code}`)}>复制</Button></td>
+          {right ? (
+            <>
+              <td className="table-label">{right.zh}<br />{right.en}</td>
+              <td className="table-code">emote {right.code}</td>
+              <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(`bind x emote ${right.code}`)}>复制</Button></td>
+            </>
+          ) : (
+            <><td></td><td></td><td></td></>
+          )}
+        </tr>
+      )
+    }
+    return rows
+  }
+
   return (
+    <Cursor type="default">
     <div className="layout">
       {showOpening && <OpeningPage onStartLoading={handleStartLoading} />}
+      {loadingActive && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: darkMode ? '#2a1f4a' : '#B8A5E8',
+            zIndex: 9999,
+          }}
+        />
+      )}
       <Loading active={loadingActive} type="circle" showBoat={false} fadeDuration={0.5} zIndex={10000} />
       {toast && (
-        <div key={toast.id} className={`toast ${toastLeaving ? 'toast-leave' : ''}`}>
-          <svg className="toast-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <div key={toast.id} className={`toast toast-${toast.type || 'success'} ${toastLeaving ? 'toast-leave' : ''}`}>
+          {toast.type === 'warning' ? (
+            <svg className="toast-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          ) : (
+            <svg className="toast-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          )}
           <span>{toast.msg}</span>
           <button className="toast-close" onClick={() => { setToastLeaving(true); setTimeout(() => setToast(null), 250) }}>×</button>
         </div>
@@ -275,434 +480,454 @@ function App() {
         <hr className="sidebar-divider" />
 
         <nav className="nav">
-          {navGroups.map((group) => (
-            <div className="nav-group" key={group.title}>
-              <div className="nav-group-title">{group.title}</div>
-              {group.items.map((item) => (
+          {siteNavGroups.map((group) => {
+            const expanded = expandedGroups[group.title] ?? true
+            return (
+              <div className="nav-group" key={group.title}>
                 <button
-                  key={item.label}
-                  className={`nav-item ${activeNav === item.label ? 'active' : ''}`}
-                  onClick={() => handleNavClick(item.label, item.tabs[0])}
+                  className={`nav-group-title ${expanded ? 'is-expanded' : 'is-collapsed'}`}
+                  onClick={() => toggleGroup(group.title)}
                 >
-                  <span className="nav-label">{item.label}</span>
+                  <span className="nav-group-title-text">{group.title}</span>
+                  <svg className="nav-group-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
-              ))}
-            </div>
-          ))}
+                <div className={`nav-group-items ${expanded ? 'is-open' : ''}`}>
+                  {group.items.map((item) => (
+                    <button
+                      key={item.label}
+                      className={`nav-item ${activeNav === item.label ? 'active' : ''}`}
+                      onClick={() => handleNavClick(item.label, item.tabs?.[0]?.label ?? item.defaultTab ?? null)}
+                    >
+                      <span className="nav-label">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
         </nav>
 
         <div className="sidebar-footer">
-          <button className="nav-item">
-            <span className="nav-label">也可以在这里找到我:D</span>
+          <button
+            className="nav-item"
+            onClick={toggleTheme}
+          >
+            {darkMode ? <SunIcon /> : <MoonIcon />}
+            <span className="nav-label">{darkMode ? '浅色模式' : '深色模式'}</span>
           </button>
         </div>
 
-        <svg className="sidebar-waves" viewBox="0 0 220 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0,40 C30,20 60,50 90,30 C120,10 150,50 180,30 C200,16 210,22 220,28 L220,60 L0,60 Z" />
-          <path className="wave-back" d="M0,45 C25,30 55,55 85,40 C115,25 145,55 175,40 C195,30 210,35 220,38 L220,60 L0,60 Z" />
-        </svg>
+        <div className="sidebar-sand">
+          <svg viewBox="0 0 500 100" preserveAspectRatio="none">
+            <path className="sand-back" d="M0,50 C150,100 350,0 500,50 L500,100 L0,100 Z" />
+          </svg>
+          <svg viewBox="0 0 500 100" preserveAspectRatio="none">
+            <path className="sand-front" d="M0,70 C150,20 350,100 500,60 L500,100 L0,100 Z" />
+          </svg>
+        </div>
       </aside>
 
       <div className="right-col">
-        <div className="top-row">
-          {isIntro ? (
-            <Title variant="layer" color="purple" size="large">茄之宇宙</Title>
-          ) : currentTabs.length > 1 ? (
-            <div className="tab-bar">
-              {currentTabs.map((tab) => (
-                <button
-                  key={tab}
-                  className={`tab-btn ${activeTab === tab ? 'active' : ''}`}
-                  onClick={() => handleTabClick(tab)}
-                >
-                  {tab}
-                </button>
-              ))}
+        <div className="header-row">
+          <div className="section-title-wrap">
+              <Title variant="layer" color="purple" size="large">{isGuestbook ? '交流建议' : isIntro ? '茄之宇宙' : activeNav === '也可以这里找我:D' ? '其它茄子' : activeNav}</Title>
             </div>
-          ) : null}
-
-          <label className={`theme-switch ${darkMode ? 'on' : ''}`}>
-            <input
-              type="checkbox"
-              checked={darkMode}
-              onChange={() => setDarkMode(!darkMode)}
-            />
-            <span className="switch-track">
-              <span className="switch-icon switch-icon-off"><SunIcon /></span>
-              <span className="switch-icon switch-icon-on"><MoonIcon /></span>
-              <span className="switch-thumb" />
-            </span>
-          </label>
+          <div className="top-row">
+            {session ? (
+              <div className="auth-buttons">
+                <div className="auth-user-chip">
+                  <span className="auth-welcome">欢迎, {username} 🌸</span>
+                  <div className="avatar-popover-wrap" ref={avatarPopoverRef}>
+                    <Tooltip title="点击更换头像" placement="bottom">
+                      <div
+                        className="auth-user-avatar avatar-trigger"
+                        onClick={() => setAvatarPopoverOpen(!avatarPopoverOpen)}
+                      >
+                        {avatarUrl ? (
+                          <img src={avatarUrl} alt="me" />
+                        ) : (
+                          <img src={avatarImg} alt="me" />
+                        )}
+                      </div>
+                    </Tooltip>
+                    {avatarPopoverOpen && (
+                      <div className="avatar-popover">
+                        <div className="avatar-popover-title">更换头像</div>
+                        <Upload
+                          drag
+                          accept="image/*"
+                          maxCount={1}
+                          showUploadList={false}
+                          disabled={avatarUploading}
+                          beforeUpload={handleAvatarUpload}
+                          tip=""
+                        />
+                        {avatarUploading && <span className="gb-avatar-uploading">上传中...</span>}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <Button type="text" onClick={handleLogout}>退出登录</Button>
+              </div>
+            ) : (
+              <div className="auth-buttons">
+                <Button type="text" onClick={() => openDrawer('login')}>登录</Button>
+                <Button type="text" onClick={() => openDrawer('register')}>注册</Button>
+                <div className="auth-user-avatar auth-guest-avatar">
+                  <GuestAvatarIcon />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <main className={`main ${darkMode ? 'dark' : ''}`}>
-          {activeNav === '皮肤材质' && (
-            <p className="disclaimer">部分资源来自网络，侵删</p>
-          )}
-          {isCodeType && isCopyPage && (
-            <p className="disclaimer">控制台版&quot;bind&quot;后按键需修改，轮盘版需要第三方客户端</p>
-          )}
-        <div className="content">
-          <div ref={scrollRef} className="content-inner">
-          {isIntro ? (
-            <NoData
-              variant="default"
-              size="large"
-              title="暂无数据"
-              description="这里还什么都没有"
-              bordered
-              style={{ width: '100%', height: '100%', minHeight: 480 }}
-            />
-          ) : isCodeType && isCopyPage ? (
-            <div className="copy-wrap">
-              {activeTab === '引用' && (() => {
-                const subGroups = [...new Set(currentData.map(i => i.subGroup))]
-                const filteredData = currentData.filter(i => i.subGroup === subGroups[activeSubTab])
-                return (
-                  <>
-                    <div className="sub-tab-bar">
-                      {subGroups.map((g, idx) => (
-                        <button
-                          key={g}
-                          className={`sub-tab ${activeSubTab === idx ? 'active' : ''}`}
-                          onClick={() => setActiveSubTab(idx)}
+          {!showOpening && (isIntro ? (
+            <div className="content">
+              <div className="content-inner">
+                <div className="intro-hero-card" style={{ width: '100%', height: '100%', minHeight: 480 }}>
+                  <div className="intro-hero-head">
+                    <h1 className="intro-hero-title">hi，这里是茄子</h1>
+                    <Divider icon={<FlowerIcon size={24} />} />
+                    <h2 className="intro-hero-subtitle">
+                      所有功能都可以直接使用{'\n'}有任何意见和建议可以在
+                      <Tooltip title="找我领取邀请码注册" placement="top">
+                        <Button
+                          type="link"
+                          size="small"
+                          className="intro-link-btn"
+                          onClick={() => handleNavClick('交流建议', null)}
                         >
-                          <span className="sub-tab-dot" />
-                          {g}
-                        </button>
-                      ))}
+                          [交流建议]
+                        </Button>
+                      </Tooltip>
+                      留言{'\n'}也欢迎提供材质和文案！
+                    </h2>
+                  </div>
+                  <p className="intro-hero-text">
+                    界面和功能代码由AI生成
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              {!isGuestbook && currentTabLabels.length > 1 && (
+                <div className="tab-btn-bar">
+                  <div className="tab-btn-group">
+                    {currentTabLabels.map((tab) => (
+                      <Button
+                        key={tab}
+                        size="large"
+                        className={`custom-tab-btn ${activeTab === tab ? 'tab-btn-active' : ''}`}
+                        onClick={() => handleTabClick(tab)}
+                      >
+                        {tab}
+                      </Button>
+                    ))}
+                  </div>
+                  {(isSkinCards || isCopywriting) && (
+                    <p className="disclaimer">
+                      {isSkinCards ? '部分资源来自网络，侵删' : '直接点击复制原文，控制台版bind后按键需修改'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="content">
+                <div ref={scrollRef} className="content-inner">
+                  {isGuestbook ? (
+                    <div className="guestbook-wrap">
+                      <Guestbook
+                        session={session}
+                        user={user}
+                        username={username}
+                        avatarUrl={avatarUrl}
+                        openDrawer={openDrawer}
+                        handleLogout={handleLogout}
+                        showToast={(msg, type = 'success') => setToast({ msg, type, id: Date.now() })}
+                      />
                     </div>
-                    <div className="copy-text-list">
-                      {filteredData.map((item, idx) => (
-                        <div key={idx} className="copy-text-item copy-plain">
-                          <span className="copy-text-content">{item.code}</span>
-                          <div className="copy-action-bar">
-                            <Tooltip title="复制控制台版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('bind x say ' + item.code)}>控制台</button></Tooltip>
-                            <Tooltip title="复制绑键轮盘版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('say ' + item.code)}>轮盘</button></Tooltip>
+                  ) : isCopywriting ? (
+                    <div className="copy-wrap">
+                      {currentRenderType === 'copy-subgroup' ? (
+                        <Tabs
+                          className="copy-subgroup-tabs"
+                          defaultActiveKey={[...new Set(currentData.map(i => i.subGroup))][0]}
+                          items={[...new Set(currentData.map(i => i.subGroup))].map((g) => {
+                            const groupItems = currentData.filter(i => i.subGroup === g)
+                            return {
+                              key: g,
+                              label: g,
+                              children: (
+                                <div className="copy-text-list">
+                                  {groupItems.map((item, i) => (
+                                    <Card key={i} type="dashed" hoverable className="copy-text-item copy-plain" onClick={() => handleCopy(item.code)}>
+                                      <span className="copy-text-content">{item.code}</span>
+                                      <div className="copy-action-bar" onClick={(e) => e.stopPropagation()}>
+                                        <Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy('bind x say ' + item.code)}>控制台</Button>
+                                        <Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy('say ' + item.code)}>轮盘</Button>
+                                      </div>
+                                    </Card>
+                                  ))}
+                                </div>
+                              ),
+                            }
+                          })}
+                        />
+                      ) : (
+                        <div className="copy-text-list">
+                          {currentData.map((item, idx) => (
+                            <Card key={idx} type="dashed" hoverable className="copy-text-item copy-plain" onClick={() => handleCopy(item.code)}>
+                              <span className="copy-text-content">{item.code}</span>
+                              <div className="copy-action-bar" onClick={(e) => e.stopPropagation()}>
+                                <Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy('bind x say ' + item.code)}>控制台</Button>
+                                <Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy('say ' + item.code)}>轮盘</Button>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : currentRenderType === 'bind-chatbox' ? (
+                    <div className="table-wrap-group console-tables" style={{ marginTop: '28px' }}>
+                      {[
+                        { title: '常用指令', rows: siteCommonCommands, paired: false },
+                        { title: '队伍常用', rows: siteTeamCommands, paired: false },
+                        { title: '练习模式', rows: sitePracticeCommands, paired: true },
+                      ].map(({ title, rows, paired }, gi) => (
+                        <div key={gi} className="table-block">
+                          <div className="table-title">{title}</div>
+                          <div className="table-wrap">
+                            {paired ? (
+                              <table className="bind-table paired-table">
+                                <thead>
+                                  <tr>
+                                    <th>指令</th>
+                                    <th>作用</th>
+                                    <th>快捷复制</th>
+                                    <th>备注</th>
+                                    <th>指令</th>
+                                    <th>作用</th>
+                                    <th>快捷复制</th>
+                                    <th>备注</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(() => {
+                                    const pairs = []
+                                    for (let i = 0; i < rows.length; i += 2) {
+                                      pairs.push([rows[i], rows[i + 1] || null])
+                                    }
+                                    return pairs.map(([left, right], idx) => (
+                                      <tr key={idx}>
+                                        <td className="table-label">{left.cmd}</td>
+                                        <td className="table-code">{left.desc}</td>
+                                        <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(left.copyText)}>复制</Button></td>
+                                        <td>{left.note}</td>
+                                        {right ? (
+                                          <>
+                                            <td className="table-label">{right.cmd}</td>
+                                            <td className="table-code">{right.desc}</td>
+                                            <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(right.copyText)}>复制</Button></td>
+                                            <td>{right.note}</td>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <td></td><td></td><td></td><td></td>
+                                          </>
+                                        )}
+                                      </tr>
+                                    ))
+                                  })()}
+                                </tbody>
+                              </table>
+                            ) : (
+                              <table className="bind-table">
+                                <thead>
+                                  <tr>
+                                    <th>指令</th>
+                                    <th>作用</th>
+                                    <th>快捷复制</th>
+                                    <th>备注</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {rows.map((item, idx) => (
+                                    <tr key={idx}>
+                                      <td className="table-label">{item.cmd}</td>
+                                      <td className="table-code">{item.desc}</td>
+                                      <td>
+                                        <Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(item.copyText)}>复制</Button>
+                                      </td>
+                                      <td>{item.note}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
                           </div>
                         </div>
                       ))}
                     </div>
-                  </>
-                )
-              })()}
-              {activeTab !== '引用' && (
-                <div className="copy-text-list">
-                  {currentData.map((item, idx) => (
-                    <div key={idx} className="copy-text-item copy-plain">
-                      <span className="copy-text-content">{item.code}</span>
-                      <div className="copy-action-bar">
-                        <Tooltip title="复制控制台版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('bind x say ' + item.code)}>控制台</button></Tooltip>
-                        <Tooltip title="复制绑键轮盘版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('say ' + item.code)}>轮盘</button></Tooltip>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : isBindPage && activeTab === '聊天框' ? (
-            <div className="table-wrap-group console-tables" style={{ marginTop: '28px' }}>
-              {[
-                { title: '常用指令', rows: commonCommands, paired: false },
-                { title: '队伍常用', rows: teamCommands, paired: false },
-                { title: '练习模式', rows: practiceCommands, paired: true },
-              ].map(({ title, rows, paired }, gi) => (
-                <div key={gi} className="table-block">
-                  <div className="table-title">{title}</div>
-                  <div className="table-wrap">
-                    {paired ? (
-                      <table className="bind-table paired-table">
-                        <thead>
-                          <tr>
-                            <th>指令</th>
-                            <th>作用</th>
-                            <th>快捷复制</th>
-                            <th>备注</th>
-                            <th>指令</th>
-                            <th>作用</th>
-                            <th>快捷复制</th>
-                            <th>备注</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(() => {
-                            const pairs = []
-                            for (let i = 0; i < rows.length; i += 2) {
-                              pairs.push([rows[i], rows[i + 1] || null])
-                            }
-                            return pairs.map(([left, right], idx) => (
-                              <tr key={idx}>
-                                <td className="table-label">{left.cmd}</td>
-                                <td className="table-code">{left.desc}</td>
-                                <td><button className="copy-action-btn" onClick={() => handleCopy(left.copyText)}>复制</button></td>
-                                <td>{left.note}</td>
-                                {right ? (
-                                  <>
-                                    <td className="table-label">{right.cmd}</td>
-                                    <td className="table-code">{right.desc}</td>
-                                    <td><button className="copy-action-btn" onClick={() => handleCopy(right.copyText)}>复制</button></td>
-                                    <td>{right.note}</td>
-                                  </>
-                                ) : (
-                                  <>
-                                    <td></td><td></td><td></td><td></td>
-                                  </>
-                                )}
-                              </tr>
-                            ))
-                          })()}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <table className="bind-table">
-                        <thead>
-                          <tr>
-                            <th>指令</th>
-                            <th>作用</th>
-                            <th>快捷复制</th>
-                            <th>备注</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {rows.map((item, idx) => (
-                            <tr key={idx}>
-                              <td className="table-label">{item.cmd}</td>
-                              <td className="table-code">{item.desc}</td>
-                              <td>
-                                <button className="copy-action-btn" onClick={() => handleCopy(item.copyText)}>复制</button>
-                              </td>
-                              <td>{item.note}</td>
-                            </tr>
+                  ) : isBindPage ? (
+                    <div className="code-wrap">
+                      {currentRenderType !== 'bind-console' && currentData.length > 1 && (
+                        <div className="sub-tab-bar">
+                          {currentData.map((item, idx) => (
+                            <button
+                              key={idx}
+                              className={`sub-tab ${activeSubTab === idx ? 'active' : ''}`}
+                              onClick={() => setActiveSubTab(idx)}
+                            >
+                              <span className="sub-tab-dot" />
+                              {item.label}
+                            </button>
                           ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : isCodeType ? (
-            <div className="code-wrap">
-              {!(isBindPage && activeTab === '控制台') && currentData.length > 1 && (
-                <div className="sub-tab-bar">
-                  {currentData.map((item, idx) => (
-                    <button
-                      key={idx}
-                      className={`sub-tab ${activeSubTab === idx ? 'active' : ''}`}
-                      onClick={() => setActiveSubTab(idx)}
-                    >
-                      <span className="sub-tab-dot" />
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {isCopyPage ? (
-                <div className="copy-text-list">
-                  {currentData.map((item, idx) => (
-                    <div key={idx} className="copy-text-item copy-plain" style={{ display: activeSubTab === idx ? 'flex' : 'none' }}>
-                      <span className="copy-text-content">{item.code}</span>
-                      <div className="copy-action-bar">
-                        <Tooltip title="复制控制台版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('bind x say ' + item.code)}>控制台</button></Tooltip>
-                        <Tooltip title="复制绑键轮盘版" placement="bottom" variant="default"><button className="copy-action-btn" onClick={() => handleCopy('say ' + item.code)}>轮盘</button></Tooltip>
-                      </div>
+                        </div>
+                      )}
+                      {currentRenderType === 'bind-console' ? (
+                        <>
+                          <div className="table-block">
+                            <div className="table-title">下载(猎奇)社区皮肤</div>
+                            <div className="code-list console-code-list">
+                              {currentData.map((item, idx) => (
+                                <div key={idx} className="code-block" onClick={() => handleCopy(item.code)}>
+                                  <pre className="code-block-body"><code>{item.code}</code></pre>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="table-wrap-group console-tables">
+                            <div className="table-block">
+                              <div className="table-title">表情代码</div>
+                              <div className="table-hint">&quot;bind&quot;后的按键需修改</div>
+                              <div className="table-wrap">
+                                <table className="bind-table emote-table">
+                                  <thead>
+                                    <tr>
+                                      <th>名称</th>
+                                      <th>代码</th>
+                                      <th>快捷复制</th>
+                                      <th>名称</th>
+                                      <th>代码</th>
+                                      <th>快捷复制</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {renderEmoteTable()}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                            <div className="table-block">
+                              <div className="table-title">特殊按键</div>
+                              <div className="table-wrap">
+                                <table className="bind-table paired-table paired-table-6">
+                                  <thead>
+                                    <tr>
+                                      <th>按键</th>
+                                      <th>指令名</th>
+                                      <th>快捷复制</th>
+                                      <th>按键</th>
+                                      <th>指令名</th>
+                                      <th>快捷复制</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {(() => {
+                                      const maxRows = Math.max(siteKeyboardKeys.length, siteMouseKeys.length)
+                                      return Array.from({ length: maxRows }, (_, idx) => {
+                                        const left = siteKeyboardKeys[idx] || null
+                                        const right = siteMouseKeys[idx] || null
+                                        const splitKeyName = (name) => {
+                                          const sp = name.indexOf(' ')
+                                          if (sp > 0) {
+                                            return <>{name.slice(0, sp)}<br />{name.slice(sp + 1)}</>
+                                          }
+                                          return name
+                                        }
+                                        return (
+                                          <tr key={idx}>
+                                            {left ? (
+                                              <>
+                                                <td className="table-label">{splitKeyName(left.keyName)}</td>
+                                                <td className="table-code">{left.cmdName}</td>
+                                                <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(left.cmdName)}>复制</Button></td>
+                                              </>
+                                            ) : (
+                                              <><td></td><td></td><td></td></>
+                                            )}
+                                            {right ? (
+                                              <>
+                                                <td className="table-label">{splitKeyName(right.keyName)}</td>
+                                                <td className="table-code">{right.cmdName}</td>
+                                                <td><Button type="dashed" size="small" className="custom-action-btn" onClick={() => handleCopy(right.cmdName)}>复制</Button></td>
+                                              </>
+                                            ) : (
+                                              <><td></td><td></td><td></td></>
+                                            )}
+                                          </tr>
+                                        )
+                                      })
+                                    })()}
+                                    <tr className="keyboard-foot-row"><td colSpan="6">其它特殊指令名说明：1.左右都有的按键在按键名前加上左（l）或右（r）；2.小键盘按键在按键名前加&quot;kp_&quot;。</td></tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="code-list">
+                          <div className="code-block" onClick={() => handleCopy(currentData[activeSubTab]?.code ?? '')}>
+                            <pre className="code-block-body"><code>{currentData[activeSubTab]?.code ?? ''}</code></pre>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              ) : isBindPage && activeTab === '控制台' ? (
-                <>
-                  <div className="table-block">
-                    <div className="table-title">下载(猎奇)社区皮肤</div>
-                    <div className="code-list console-code-list">
-                      {currentData.map((item, idx) => (
-                        <div key={idx} className="code-block" onClick={() => handleCopy(item.code)}>
-                          <pre className="code-block-body"><code>{item.code}</code></pre>
+                  ) : currentData.length === 0 ? (
+                    <NoData
+                      variant="default"
+                      size="large"
+                      title="暂无数据"
+                      description="这里还什么都没有"
+                      bordered
+                      style={{ width: '100%', height: '100%', minHeight: 480 }}
+                    />
+                  ) : (
+                    <div className="card-grid">
+                      {currentData.map((card) => (
+                        <div
+                          key={`${activeTab}-${card.label}`}
+                          className={`skin-card${activeTab === '背景' ? ' bg-card' : ''}`}
+                          onClick={() => setSelectedCard(card)}
+                        >
+                          <div className="card-preview">
+                            <img
+                              key={card.img}
+                              className="card-img"
+                              src={card.img}
+                              alt={card.label}
+                              loading="eager"
+                              onLoad={(e) => e.currentTarget.classList.add('card-img-loaded')}
+                            />
+                          </div>
+                          <div className="card-footer">
+                            <span className="card-label">{card.label}</span>
+                            <button className="card-download" onClick={(e) => handleDownload(card, e)}>下载</button>
+                          </div>
                         </div>
                       ))}
                     </div>
-                  </div>
-                  <div className="table-wrap-group console-tables">
-                    <div className="table-block">
-                      <div className="table-title">表情代码</div>
-                      <div className="table-hint">"bind"后的按键需修改</div>
-                      <div className="table-wrap">
-                        <table className="bind-table emote-table">
-                          <thead>
-                            <tr>
-                              <th>名称</th>
-                              <th>代码</th>
-                              <th>快捷复制</th>
-                              <th>名称</th>
-                              <th>代码</th>
-                              <th>快捷复制</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td className="table-label">哀哉<br />oop</td>
-                              <td className="table-code">emote 0</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 0')}>复制</button></td>
-                              <td className="table-label">爆筋<br />sushi</td>
-                              <td className="table-code">emote 8</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 8')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">感叹<br />exclamation</td>
-                              <td className="table-code">emote 1</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 1')}>复制</button></td>
-                              <td className="table-label">炸毛<br />splattee</td>
-                              <td className="table-code">emote 9</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 9')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">爱心<br />hearts</td>
-                              <td className="table-code">emote 2</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 2')}>复制</button></td>
-                              <td className="table-label">魔鬼<br />deviltee</td>
-                              <td className="table-code">emote 10</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 10')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">汗滴<br />drop</td>
-                              <td className="table-code">emote 3</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 3')}>复制</button></td>
-                              <td className="table-label">恶言<br />zomg</td>
-                              <td className="table-code">emote 11</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 11')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">缄默<br />dotdot</td>
-                              <td className="table-code">emote 4</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 4')}>复制</button></td>
-                              <td className="table-label">困觉<br />zzz</td>
-                              <td className="table-code">emote 12</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 12')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">闻歌<br />music</td>
-                              <td className="table-code">emote 5</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 5')}>复制</button></td>
-                              <td className="table-label">惊疑<br />wtf</td>
-                              <td className="table-code">emote 13</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 13')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">抱歉<br />sorry</td>
-                              <td className="table-code">emote 6</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 6')}>复制</button></td>
-                              <td className="table-label">笑眼<br />eyes</td>
-                              <td className="table-code">emote 14</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 14')}>复制</button></td>
-                            </tr>
-                            <tr>
-                              <td className="table-label">懵鬼<br />ghost</td>
-                              <td className="table-code">emote 7</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 7')}>复制</button></td>
-                              <td className="table-label">问号<br />question</td>
-                              <td className="table-code">emote 15</td>
-                              <td><button className="copy-action-btn" onClick={() => handleCopy('bind x emote 15')}>复制</button></td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div className="table-block">
-                      <div className="table-title">特殊按键</div>
-                      <div className="table-wrap">
-                        <table className="bind-table paired-table paired-table-6">
-                          <thead>
-                            <tr>
-                              <th>按键</th>
-                              <th>指令名</th>
-                              <th>快捷复制</th>
-                              <th>按键</th>
-                              <th>指令名</th>
-                              <th>快捷复制</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {(() => {
-                              const maxRows = Math.max(keyboardKeys.length, mouseKeys.length)
-                              return Array.from({ length: maxRows }, (_, idx) => {
-                                const left = keyboardKeys[idx] || null
-                                const right = mouseKeys[idx] || null
-                                const splitKeyName = (name) => {
-                                  const sp = name.indexOf(' ')
-                                  if (sp > 0) {
-                                    return <>{name.slice(0, sp)}<br />{name.slice(sp + 1)}</>
-                                  }
-                                  return name
-                                }
-                                return (
-                                  <tr key={idx}>
-                                    {left ? (
-                                      <>
-                                        <td className="table-label">{splitKeyName(left.keyName)}</td>
-                                        <td className="table-code">{left.cmdName}</td>
-                                        <td><button className="copy-action-btn" onClick={() => handleCopy(left.cmdName)}>复制</button></td>
-                                      </>
-                                    ) : (
-                                      <><td></td><td></td><td></td></>
-                                    )}
-                                    {right ? (
-                                      <>
-                                        <td className="table-label">{splitKeyName(right.keyName)}</td>
-                                        <td className="table-code">{right.cmdName}</td>
-                                        <td><button className="copy-action-btn" onClick={() => handleCopy(right.cmdName)}>复制</button></td>
-                                      </>
-                                    ) : (
-                                      <><td></td><td></td><td></td></>
-                                    )}
-                                  </tr>
-                                )
-                              })
-                            })()}
-                            <tr className="keyboard-foot-row"><td colSpan="6">其它特殊指令名说明：1.左右都有的按键在按键名前加上左（l）或右（r）；2.小键盘按键在按键名前加"kp_"。</td></tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="code-list">
-                  <div className="code-block" onClick={() => handleCopy(currentData[activeSubTab]?.code ?? '')}>
-                    <pre className="code-block-body"><code>{currentData[activeSubTab]?.code ?? ''}</code></pre>
-                  </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="card-grid">
-              {currentData.map((card) => (
-                <div
-                  key={`${activeTab}-${card.label}`}
-                  className={`skin-card${activeTab === '背景' ? ' bg-card' : ''}`}
-                  onClick={() => setSelectedCard(card)}
-                >
-                  <div className="card-preview">
-                    <img
-                      key={card.img}
-                      className="card-img"
-                      src={card.img}
-                      alt={card.label}
-                      loading="eager"
-                      onLoad={(e) => e.currentTarget.classList.add('card-img-loaded')}
-                    />
-                  </div>
-                  <div className="card-footer">
-                    <span className="card-label">{card.label}</span>
-                    <button className="card-download" onClick={(e) => handleDownload(card, e)}>下载</button>
-                  </div>
-                </div>
-              ))}
-            </div>
+              </div>
             </>
-          )}
-          </div>
-        </div>
-      </main>
+          ))}
+        </main>
       </div>
 
       {selectedCard && (
@@ -717,7 +942,116 @@ function App() {
           </div>
         </div>
       )}
+
+      <Drawer
+        open={!!drawerMode}
+        onClose={closeDrawer}
+        width={400}
+        pushBackground
+        title={drawerMode === 'register' ? '注册' : '登录'}
+        maskStyle={{
+          background: 'rgba(30, 18, 60, 0.35)',
+        }}
+      >
+        <div className="auth-segmented">
+          <div
+            className="auth-seg-pill"
+            style={{ transform: drawerMode === 'register' ? 'translateX(100%)' : 'translateX(0)' }}
+          />
+          <button
+            type="button"
+            className={`auth-seg-btn${drawerMode !== 'register' ? ' is-active' : ''}`}
+            onClick={() => setDrawerMode('login')}
+          >登录</button>
+          <button
+            type="button"
+            className={`auth-seg-btn${drawerMode === 'register' ? ' is-active' : ''}`}
+            onClick={() => setDrawerMode('register')}
+          >注册</button>
+        </div>
+        <div className="gb-form">
+          <div className="gb-field">
+            <label className="gb-label">用户名</label>
+            <Input
+              size="large"
+              allowClear={!authLoading}
+              type="text"
+              placeholder="支持英文、数字及部分符号"
+              value={authUsername}
+              onChange={(e) => setAuthUsername(e.target.value)}
+              disabled={authLoading}
+            />
+          </div>
+          <div className="gb-field">
+            <label className="gb-label">密码</label>
+            <Input
+              size="large"
+              allowClear={!authLoading}
+              type="password"
+              placeholder="至少 6 位"
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+              disabled={authLoading}
+            />
+          </div>
+          {drawerMode === 'register' && (
+            <>
+              <div className="gb-field">
+                <label className="gb-label">邀请码</label>
+                <Input
+                  size="large"
+                  allowClear={!authLoading}
+                  type="text"
+                  placeholder="注册需要找我领取邀请码~"
+                  value={authCode}
+                  onChange={(e) => setAuthCode(e.target.value)}
+                  disabled={authLoading}
+                />
+              </div>
+              <div className="gb-field">
+                <label className="gb-label">
+                  头像
+                  <span className="gb-label-hint">（选填，不上传将使用默认头像）</span>
+                </label>
+                {authAvatarPreview ? (
+                  <div className="gb-avatar-row">
+                    <div className="gb-avatar-preview">
+                      <img src={authAvatarPreview} alt="avatar preview" />
+                    </div>
+                    <Button
+                      size="small"
+                      onClick={handleRemoveAvatar}
+                      disabled={authLoading || authUploadingAvatar}
+                    >移除</Button>
+                  </div>
+                ) : (
+                  <Upload
+                    drag
+                    accept="image/*"
+                    maxCount={1}
+                    showUploadList={false}
+                    disabled={authLoading || authUploadingAvatar}
+                    beforeUpload={handleAvatarPick}
+                    tip=""
+                  />
+                )}
+                {authUploadingAvatar && <span className="gb-avatar-uploading">上传中...</span>}
+              </div>
+            </>
+          )}
+          <Button
+            type="primary"
+            size="large"
+            block
+            disabled={authLoading}
+            onClick={drawerMode === 'register' ? handleRegister : handleLogin}
+          >
+            {drawerMode === 'register' ? '注册' : '登录'}
+          </Button>
+        </div>
+      </Drawer>
     </div>
+    </Cursor>
   )
 }
 

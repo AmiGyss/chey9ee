@@ -82,11 +82,11 @@
     0 4px 8px rgba(139, 102, 180, 0.25);
 }
 
-html[data-theme="dark"] .intro-page {
+html.dark .intro-page {
   background: linear-gradient(160deg, #2a2445 0%, #231d3a 50%, #1b1630 100%);
 }
 
-html[data-theme="dark"] .intro-card {
+html.dark .intro-card {
   background: rgba(42, 36, 69, 0.85);
   backdrop-filter: blur(10px);
   border: 2px solid rgba(136, 112, 192, 0.35);
@@ -95,31 +95,31 @@ html[data-theme="dark"] .intro-card {
     0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
-html[data-theme="dark"] .intro-title {
+html.dark .intro-title {
   color: #d4c4f0;
   text-shadow:
     1px 1px 0 rgba(0, 0, 0, 0.3),
     2px 3px 8px rgba(91, 58, 140, 0.5);
 }
 
-html[data-theme="dark"] .intro-body {
+html.dark .intro-body {
   color: #b8a8d8;
 }
 
-html[data-theme="dark"] .back-btn {
+html.dark .back-btn {
   background: linear-gradient(135deg, #8870C0 0%, #5B3A8C 100%);
   box-shadow:
     0 4px 0 #3d2668,
     0 8px 20px rgba(91, 58, 140, 0.45);
 }
 
-html[data-theme="dark"] .back-btn:hover {
+html.dark .back-btn:hover {
   box-shadow:
     0 6px 0 #3d2668,
     0 12px 24px rgba(91, 58, 140, 0.55);
 }
 
-html[data-theme="dark"] .back-btn:active {
+html.dark .back-btn:active {
   box-shadow:
     0 2px 0 #3d2668,
     0 4px 8px rgba(91, 58, 140, 0.3);

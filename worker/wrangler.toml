@@ -1,0 +1,7 @@
+name = "guestbook-worker"
+main = "index.ts"
+compatibility_date = "2025-01-01"
+
+# Supabase 环境变量，请用 wrangler secret put 或者 .dev.vars 配置
+# SUPABASE_URL = "https://your-project.supabase.co"
+# SUPABASE_ANON_KEY = "your-anon-key"

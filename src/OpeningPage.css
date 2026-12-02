@@ -191,33 +191,33 @@
   opacity: 0.5;
 }
 
-html[data-theme="dark"] .opening-page {
+html.dark .opening-page {
   background: #2a1f4a;
 }
 
-html[data-theme="dark"] .opening-purple-mask {
+html.dark .opening-purple-mask {
   background: #4a3d6e;
 }
 
-html[data-theme="dark"] .opening-title {
+html.dark .opening-title {
   text-shadow: 0 5px 0 rgba(20, 15, 35, 0.85);
 }
 
-html[data-theme="dark"] .opening-subtitle {
+html.dark .opening-subtitle {
   color: #c8c0dc;
 }
 
-html[data-theme="dark"] .opening-btn {
+html.dark .opening-btn {
   background: #FBF7EE;
   color: #3d2e5a;
   box-shadow: 0 5px 0 #1a1525;
 }
 
-html[data-theme="dark"] .opening-btn:hover:not(:disabled) {
+html.dark .opening-btn:hover:not(:disabled) {
   box-shadow: 0 6px 0 #1a1525;
 }
 
-html[data-theme="dark"] .opening-btn:active:not(:disabled) {
+html.dark .opening-btn:active:not(:disabled) {
   box-shadow: 0 2px 0 #1a1525;
 }
 
@@ -237,6 +237,6 @@ html[data-theme="dark"] .opening-btn:active:not(:disabled) {
   background: #B8A5E8;
 }
 
-html[data-theme="dark"] .animal-loading-jVa3J.animal-circle-vAiog {
+html.dark .animal-loading-jVa3J.animal-circle-vAiog {
   background: #9B7FCB;
 }
