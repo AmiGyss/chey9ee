@@ -45,7 +45,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const supabaseUrl = 'https://kihqlvhgbtfmsyzpnceq.supabase.co/rest/v1';
-    const supabaseKey = env.SUPABASE_KEY;
+    const supabaseKey = env.SUPABASE_KEY || 'sb_publishable_o_nMyQ2qfdRMkcWSSKGIDg_w4TWRYYl';
 
     // ---------- GET /api/comments（公开可读）----------
     if (path === '/api/comments' && request.method === 'GET') {
