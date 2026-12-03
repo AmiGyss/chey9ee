@@ -153,6 +153,14 @@ function App() {
     setAuthUploadingAvatar(false)
   }
 
+  const handleAuthKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      if (drawerMode === 'register') handleRegister()
+      else handleLogin()
+    }
+  }
+
   const closeDrawer = () => {
     setDrawerMode(null)
     setAuthAvatarFile(null)
@@ -529,6 +537,7 @@ function App() {
       </aside>
 
       <div className="right-col">
+        {!showOpening && (
         <div className="header-row">
           <div className="section-title-wrap">
               <Title variant="layer" color="purple" size="large">{isGuestbook ? '交流建议' : isIntro ? '茄之宇宙' : activeNav === '也可以这里找我:D' ? '其它茄子' : activeNav}</Title>
@@ -581,6 +590,7 @@ function App() {
             )}
           </div>
         </div>
+        )}
 
         <main className={`main ${darkMode ? 'dark' : ''}`}>
           {!showOpening && (isIntro ? (
@@ -979,6 +989,7 @@ function App() {
               value={authUsername}
               onChange={(e) => setAuthUsername(e.target.value)}
               disabled={authLoading}
+              onKeyDown={handleAuthKeyDown}
             />
           </div>
           <div className="gb-field">
@@ -991,6 +1002,7 @@ function App() {
               value={authPassword}
               onChange={(e) => setAuthPassword(e.target.value)}
               disabled={authLoading}
+              onKeyDown={handleAuthKeyDown}
             />
           </div>
           {drawerMode === 'register' && (
@@ -1005,6 +1017,7 @@ function App() {
                   value={authCode}
                   onChange={(e) => setAuthCode(e.target.value)}
                   disabled={authLoading}
+                  onKeyDown={handleAuthKeyDown}
                 />
               </div>
               <div className="gb-field">

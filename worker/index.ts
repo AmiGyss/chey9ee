@@ -22,7 +22,12 @@ export default {
       });
 
     try {
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+      const supabaseUrl = (env.SUPABASE_URL || 'https://kihqlvhgbtfmsyzpnceq.supabase.co');
+      const supabaseKey = (env.SUPABASE_KEY || 'sb_publishable_o_nMyQ2qfdRMkcWSSKGIDg_w4TWRYYl');
+      console.log("[ENV CHECK] SUPABASE_URL =", supabaseUrl);
+      console.log("[ENV CHECK] SUPABASE_KEY length =", supabaseKey.length);
+
+      const supabase = createClient(supabaseUrl, supabaseKey);
 
       if (url.pathname === '/api/comments' && request.method === 'GET') {
         const { data, error } = await supabase
