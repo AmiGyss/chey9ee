@@ -3,7 +3,7 @@ import { Modal, Button, Tooltip } from 'animal-island-ui'
 import { LockIcon, SpinnerIcon } from 'naive-icons'
 import { supabase } from '../supabase'
 
-const API_BASE = import.meta.env.DEV ? 'http://localhost:8787' : 'https://guestbook-api.lousarahliu.workers.dev'
+const API_BASE = import.meta.env.DEV ? 'http://localhost:8787' : 'https://api.chey9ee.top'
 
 const AVATAR_COLORS = ['#FFB3C1', '#A0C4FF', '#CAFFBF', '#FDFFB6', '#BDB2FF', '#FFC6FF', '#FFADAD', '#9BF6FF']
 
