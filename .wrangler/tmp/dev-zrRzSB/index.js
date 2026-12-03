@@ -21445,15 +21445,19 @@ var worker_default = {
       }
       if (url.pathname === "/api/comments" && request.method === "POST") {
         const authHeader = request.headers.get("Authorization");
+        console.log("[POST] raw authHeader =", authHeader ? `${authHeader.slice(0, 20)}... (len=${authHeader.length})` : "MISSING");
         if (!authHeader?.startsWith("Bearer ")) {
           return jsonCors({ error: "\u672A\u767B\u5F55" }, 401);
         }
         const token = authHeader.slice(7);
+        console.log("[POST] token length =", token.length, "| first 30 chars =", token.slice(0, 30));
         const { data: userData, error: authError } = await supabase.auth.getUser(token);
         if (authError || !userData.user) {
-          console.error("[POST] Auth error:", authError?.message || "no user");
-          return jsonCors({ error: "\u8EAB\u4EFD\u9A8C\u8BC1\u5931\u8D25" }, 401);
+          console.error("[POST] Auth FAILED:", JSON.stringify(authError));
+          console.error("[POST] userData:", JSON.stringify(userData));
+          return jsonCors({ error: `\u8EAB\u4EFD\u9A8C\u8BC1\u5931\u8D25: ${authError?.message || "\u65E0\u7528\u6237\u4FE1\u606F"}` }, 401);
         }
+        console.log("[POST] Auth OK, user.id =", userData.user.id);
         const user = userData.user;
         let body;
         try {

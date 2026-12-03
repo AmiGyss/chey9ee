@@ -57,17 +57,22 @@ export default {
 
       if (url.pathname === '/api/comments' && request.method === 'POST') {
         const authHeader = request.headers.get('Authorization');
+        console.log('[POST] raw authHeader =', authHeader ? `${authHeader.slice(0, 20)}... (len=${authHeader.length})` : 'MISSING');
         if (!authHeader?.startsWith('Bearer ')) {
           return jsonCors({ error: '未登录' }, 401);
         }
 
         const token = authHeader.slice(7);
+        console.log('[POST] token length =', token.length, '| first 30 chars =', token.slice(0, 30));
         const { data: userData, error: authError } = await supabase.auth.getUser(token);
 
         if (authError || !userData.user) {
-          console.error('[POST] Auth error:', authError?.message || 'no user');
-          return jsonCors({ error: '身份验证失败' }, 401);
+          console.error('[POST] Auth FAILED:', JSON.stringify(authError));
+          console.error('[POST] userData:', JSON.stringify(userData));
+          return jsonCors({ error: `身份验证失败: ${authError?.message || '无用户信息'}` }, 401);
         }
+
+        console.log('[POST] Auth OK, user.id =', userData.user.id);
 
         const user = userData.user;
 

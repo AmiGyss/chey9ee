@@ -1,8 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Modal, Button, Tooltip } from 'animal-island-ui'
 import { LockIcon, SpinnerIcon } from 'naive-icons'
+import { supabase } from '../supabase'
 
 const API_BASE = import.meta.env.DEV ? 'http://localhost:8787' : 'https://guestbook-api.lousarahliu.workers.dev'
+
+const getAccessToken = async () => {
+  const { data: { session: s } } = await supabase.auth.getSession()
+  const token = s?.access_token
+  console.log('[GB] getAccessToken, token exists:', !!token, '| len:', token?.length || 0)
+  return token
+}
 
 const AVATAR_COLORS = ['#FFB3C1', '#A0C4FF', '#CAFFBF', '#FDFFB6', '#BDB2FF', '#FFC6FF', '#FFADAD', '#9BF6FF']
 
@@ -86,11 +94,13 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
 
     setSubmitting(true)
     try {
+      const token = await getAccessToken()
+      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
       const res = await fetch(`${API_BASE}/api/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           content: content.trim(),
@@ -131,11 +141,13 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
 
     setReplySubmitting(true)
     try {
+      const token = await getAccessToken()
+      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
       const res = await fetch(`${API_BASE}/api/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           content: replyContent.trim(),
@@ -164,10 +176,12 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
     setConfirmDeleteId(null)
     setDeletingId(id)
     try {
+      const token = await getAccessToken()
+      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
       const res = await fetch(`${API_BASE}/api/comments/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${session.access_token}`,
+          'Authorization': `Bearer ${token}`,
         },
       })
       if (!res.ok) {
