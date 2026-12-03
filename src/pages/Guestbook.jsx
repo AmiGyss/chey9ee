@@ -203,7 +203,9 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
     }
   }
 
-  const canDelete = (c) => user && c.user_id === user.id
+  const ADMIN_IDS = ['e1ea979b-9744-48d3-93b5-03583bec6604']
+  const isAdmin = user && ADMIN_IDS.includes(user.id)
+  const canDelete = (c) => user && (c.user_id === user.id || isAdmin)
 
   const renderMainComment = (c) => (
     <div className="gb-main-row">
@@ -255,19 +257,20 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
       <span className="gb-reply-name">{r.name || '匿名'}</span>
       <span className="gb-reply-content">{r.content}</span>
       {canDelete(r) && (
-        <button
-          className="gb-del-btn gb-del-btn-sm"
-          onClick={() => setConfirmDeleteId(r.id)}
-          disabled={deletingId === r.id}
-          title="删除"
-        >
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-            <path d="M10 11v6M14 11v6"/>
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-          </svg>
-        </button>
+        <Tooltip title="删除">
+          <button
+            className="gb-del-btn gb-del-btn-sm"
+            onClick={() => setConfirmDeleteId(r.id)}
+            disabled={deletingId === r.id}
+          >
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </Tooltip>
       )}
       <span className="gb-reply-date">{formatDate(r.created_at)}</span>
     </div>

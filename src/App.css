@@ -569,6 +569,8 @@ html.dark .custom-tab-btn.tab-btn-active:active {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  position: relative;
+  z-index: 9999;
   opacity: 0;
   animation: headerFadeIn 0.4s ease 0.4s forwards;
 }
@@ -665,7 +667,7 @@ html.dark .auth-welcome {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(122, 92, 255, 0.25);
   background: #fff;
@@ -676,6 +678,8 @@ html.dark .auth-welcome {
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 50%;
+  overflow: hidden;
 }
 
 html.dark .auth-user-avatar {
@@ -686,6 +690,7 @@ html.dark .auth-user-avatar {
 .avatar-popover-wrap {
   position: relative;
   flex-shrink: 0;
+  z-index: 10000;
 }
 
 .avatar-trigger {
