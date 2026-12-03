@@ -5,13 +5,6 @@ import { supabase } from '../supabase'
 
 const API_BASE = import.meta.env.DEV ? 'http://localhost:8787' : 'https://guestbook-api.lousarahliu.workers.dev'
 
-const getAccessToken = async () => {
-  const { data: { session: s } } = await supabase.auth.getSession()
-  const token = s?.access_token
-  console.log('[GB] getAccessToken, token exists:', !!token, '| len:', token?.length || 0)
-  return token
-}
-
 const AVATAR_COLORS = ['#FFB3C1', '#A0C4FF', '#CAFFBF', '#FDFFB6', '#BDB2FF', '#FFC6FF', '#FFADAD', '#9BF6FF']
 
 function formatDate(iso) {
@@ -89,18 +82,23 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (!session) return
     if (!content.trim()) { setError(''); showToast?.('内容不能为空', 'warning'); return }
+
+    const { data: { session: realSession }, error: sessionError } = await supabase.auth.getSession()
+    console.log('[GB][POST] realSession =', realSession ? `token len: ${realSession.access_token?.length || 0}` : 'NULL')
+    if (!realSession || !realSession.access_token) {
+      setError('登录已过期，请重新登录后再留言')
+      showToast?.('登录已过期，请重新登录', 'warning')
+      return
+    }
 
     setSubmitting(true)
     try {
-      const token = await getAccessToken()
-      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
-      const res = await fetch(`${API_BASE}/api/comments`, {
+      const response = await fetch(`${API_BASE}/api/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${realSession.access_token}`,
         },
         body: JSON.stringify({
           content: content.trim(),
@@ -108,15 +106,15 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
           avatar_url: avatarUrl || null,
         }),
       })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
         throw new Error(data.error || '发布失败')
       }
       setContent('')
       if (textareaRef.current) autoResize(textareaRef.current)
       await fetchComments()
-    } catch (e) {
-      setError(e.message || '发布失败')
+    } catch (err) {
+      setError(err.message || '发布失败')
     } finally {
       setSubmitting(false)
     }
@@ -136,18 +134,22 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
 
   const handleReplySubmit = async (parentId) => {
     setReplyError('')
-    if (!session) return
     if (!replyContent.trim()) { setReplyError(''); showToast?.('回复不能为空', 'warning'); return }
+
+    const { data: { session: realSession } } = await supabase.auth.getSession()
+    if (!realSession || !realSession.access_token) {
+      setReplyError('登录已过期，请重新登录')
+      showToast?.('登录已过期，请重新登录', 'warning')
+      return
+    }
 
     setReplySubmitting(true)
     try {
-      const token = await getAccessToken()
-      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
-      const res = await fetch(`${API_BASE}/api/comments`, {
+      const response = await fetch(`${API_BASE}/api/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${realSession.access_token}`,
         },
         body: JSON.stringify({
           content: replyContent.trim(),
@@ -156,15 +158,15 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
           parent_id: parentId,
         }),
       })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
         throw new Error(data.error || '回复失败')
       }
       setReplyingId(null)
       setReplyContent('')
       await fetchComments()
-    } catch (e) {
-      setReplyError(e.message || '回复失败')
+    } catch (err) {
+      setReplyError(err.message || '回复失败')
     } finally {
       setReplySubmitting(false)
     }
@@ -174,23 +176,28 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
     const id = confirmDeleteId
     if (!id) return
     setConfirmDeleteId(null)
+
+    const { data: { session: realSession } } = await supabase.auth.getSession()
+    if (!realSession || !realSession.access_token) {
+      showToast?.('登录已过期，请重新登录', 'warning')
+      return
+    }
+
     setDeletingId(id)
     try {
-      const token = await getAccessToken()
-      if (!token) { showToast?.('登录状态已过期，请重新登录', 'warning'); return }
-      const res = await fetch(`${API_BASE}/api/comments/${id}`, {
+      const response = await fetch(`${API_BASE}/api/comments/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${realSession.access_token}`,
         },
       })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
         throw new Error(data.error || '删除失败')
       }
       await fetchComments()
-    } catch (e) {
-      alert(e.message || '删除失败')
+    } catch (err) {
+      alert(err.message || '删除失败')
     } finally {
       setDeletingId(null)
     }
