@@ -3149,8 +3149,7 @@ html.dark .gb-thread-card {
 .gb-main-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
 }
 
 .gb-main-name {
@@ -3168,6 +3167,7 @@ html.dark .gb-main-name {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .gb-main-date {
