@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Modal, Button, Tooltip } from 'animal-island-ui'
-import { LockIcon, SpinnerIcon } from 'naive-icons'
+import { Modal, Button, Tooltip, Tag } from 'animal-island-ui'
+import { LockIcon, SpinnerIcon, ArrowJumpIcon } from 'naive-icons'
 import { supabase } from '../supabase'
 
 const API_BASE = import.meta.env.DEV ? 'http://localhost:8787' : 'https://api.chey9ee.top'
@@ -48,6 +48,7 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [togglingTopId, setTogglingTopId] = useState(null)
 
   const [replyingId, setReplyingId] = useState(null)
   const [replyContent, setReplyContent] = useState('')
@@ -203,6 +204,32 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
     }
   }
 
+  const handleToggleTop = async (id, currentIsTop) => {
+    const { data: { session: realSession } } = await supabase.auth.getSession()
+    if (!realSession || !realSession.access_token) {
+      showToast?.('登录已过期，请重新登录', 'warning')
+      return
+    }
+    setTogglingTopId(id)
+    try {
+      const response = await fetch(`${API_BASE}/api/comments/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${realSession.access_token}`,
+        },
+        body: JSON.stringify({ is_top: !currentIsTop }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || '操作失败')
+      await fetchComments()
+    } catch (err) {
+      showToast?.(err.message || '置顶失败', 'error')
+    } finally {
+      setTogglingTopId(null)
+    }
+  }
+
   const ADMIN_IDS = ['e1ea979b-9744-48d3-93b5-03583bec6604']
   const isAdmin = user && ADMIN_IDS.includes(user.id)
   const canDelete = (c) => user && (c.user_id === user.id || isAdmin)
@@ -213,7 +240,20 @@ export default function Guestbook({ session, user, username, avatarUrl, openDraw
       <div className="gb-main-body">
         <div className="gb-main-head">
           <span className="gb-main-name">{c.name || '匿名'}</span>
+          {c.is_top && <Tag variant="soft" color="purple" size="small" style={{ marginLeft: 6 }}>置顶</Tag>}
           <div className="gb-main-head-right">
+            {isAdmin && (
+              <Tooltip title={c.is_top ? '取消置顶' : '置顶'}>
+                <button
+                  className="gb-del-btn"
+                  onClick={() => handleToggleTop(c.id, c.is_top)}
+                  disabled={togglingTopId === c.id}
+                  style={{ color: c.is_top ? '#7c5cff' : undefined }}
+                >
+                  <ArrowJumpIcon size={15} />
+                </button>
+              </Tooltip>
+            )}
             {canDelete(c) && (
               <Tooltip title="删除">
                 <button

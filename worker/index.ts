@@ -33,7 +33,7 @@ export default {
   async fetch(request, env) {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, PATCH, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Content-Type': 'application/json',
     };
@@ -51,7 +51,7 @@ export default {
     if (path === '/api/comments' && request.method === 'GET') {
       try {
         const res = await fetch(
-          `${supabaseUrl}/comments?select=id,user_id,name,content,avatar_url,created_at,parent_id&order=created_at.desc`,
+          `${supabaseUrl}/comments?select=id,user_id,name,content,avatar_url,created_at,parent_id,is_top&order=is_top.desc,created_at.desc`,
           { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
         );
         if (!res.ok) {
@@ -160,6 +160,43 @@ export default {
         await fetch(`${supabaseUrl}/comments?id=eq.${id}`, {
           method: 'DELETE',
           headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+        });
+
+        return new Response(JSON.stringify({ success: true }), { status: 200, headers: corsHeaders });
+      } catch (e) {
+        return new Response(JSON.stringify({ success: false, error: e.message }), { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // ---------- PATCH /api/comments/:id（管理员置顶/取消置顶）----------
+    if (path.startsWith('/api/comments/') && request.method === 'PATCH') {
+      const user = extractUser(request);
+      if (!user) {
+        return new Response(
+          JSON.stringify({ success: false, error: '未登录或 Token 无效' }),
+          { status: 401, headers: corsHeaders }
+        );
+      }
+      if (!user.isAdmin) {
+        return new Response(
+          JSON.stringify({ success: false, error: '无权限' }),
+          { status: 403, headers: corsHeaders }
+        );
+      }
+
+      try {
+        const id = path.split('/').pop();
+        const body = await request.json();
+        const isTop = !!body.is_top;
+
+        await fetch(`${supabaseUrl}/comments?id=eq.${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          body: JSON.stringify({ is_top: isTop }),
         });
 
         return new Response(JSON.stringify({ success: true }), { status: 200, headers: corsHeaders });
