@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
-import { Title, NoData, Loading, Tooltip, Drawer, Button, Input, Tabs, Collapse, Upload, notificationOpen, Card, Cursor, Divider, Typewriter } from 'animal-island-ui'
+import { Title, NoData, Loading, Tooltip, Drawer, Button, Input, Tabs, Collapse, Upload, notificationOpen, Card, Cursor, Divider, Typewriter, Modal } from 'animal-island-ui'
 import 'animal-island-ui/style'
 import { supabase } from './supabase'
 import OpeningPage from './OpeningPage'
@@ -28,6 +28,7 @@ import {
   CoffeeIcon, BeerIcon, WineIcon,
   HomeIcon, ChevronDownIcon,
 } from 'naive-icons'
+import { APP_VERSION, UPDATE_NOTES } from './data/updateInfo'
 import './App.css'
 
 const GUEST_ICONS = [
@@ -62,6 +63,7 @@ function App() {
   const [toast, setToast] = useState(null)
   const [toastLeaving, setToastLeaving] = useState(false)
   const [selectedCard, setSelectedCard] = useState(null)
+  const [showAnnouncement, setShowAnnouncement] = useState(false)
 
   const [expandedGroups, setExpandedGroups] = useState(() =>
     Object.fromEntries(siteNavGroups.map(g => [g.title, g.defaultExpanded ?? true]))
@@ -142,6 +144,18 @@ function App() {
     })
     return () => sub?.subscription.unsubscribe?.()
   }, [])
+
+  useEffect(() => {
+    const saved = localStorage.getItem('site_version')
+    if (saved !== APP_VERSION) {
+      setShowAnnouncement(true)
+    }
+  }, [])
+
+  const dismissAnnouncement = () => {
+    localStorage.setItem('site_version', APP_VERSION)
+    setShowAnnouncement(false)
+  }
 
   const openDrawer = (mode) => {
     setDrawerMode(mode)
@@ -951,6 +965,27 @@ function App() {
           </div>
         </div>
       )}
+
+      <Modal
+        open={showAnnouncement}
+        title="更新"
+        onClose={dismissAnnouncement}
+        typewriter={false}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+            <Button type="primary" onClick={dismissAnnouncement}>
+              我知道了
+            </Button>
+          </div>
+        }
+        maskStyle={{ background: 'rgba(0, 0, 0, 0.4)' }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {UPDATE_NOTES.map((note, i) => (
+            <p key={i} style={{ margin: 0 }}>{note}</p>
+          ))}
+        </div>
+      </Modal>
 
       <Drawer
         open={!!drawerMode}
