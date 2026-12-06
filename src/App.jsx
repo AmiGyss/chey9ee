@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Title, NoData, Loading, Tooltip, Drawer, Button, Input, Tabs, Collapse, Upload, notificationOpen, Card, Cursor, Divider, Typewriter, Modal } from 'animal-island-ui'
 import 'animal-island-ui/style'
 import { supabase } from './supabase'
@@ -86,11 +87,72 @@ function App() {
   const [authUploadingAvatar, setAuthUploadingAvatar] = useState(false)
   const [avatarPopoverOpen, setAvatarPopoverOpen] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
+  const [popoverPos, setPopoverPos] = useState({ top: 0, right: 0 })
 
-  const avatarPopoverRef = useRef(null)
+  const avatarTriggerRef = useRef(null)
+  const popoverRef = useRef(null)
 
   const scrollRef = useRef(null)
   const scrollPositions = useRef({})
+
+  useEffect(() => {
+    if (!avatarPopoverOpen) return
+    const updatePos = () => {
+      const el = avatarTriggerRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      setPopoverPos({
+        top: rect.bottom + 12,
+        right: window.innerWidth - rect.right,
+      })
+    }
+    updatePos()
+    window.addEventListener('scroll', updatePos, true)
+    window.addEventListener('resize', updatePos)
+    const onDocClick = (e) => {
+      const isTrigger = avatarTriggerRef.current && avatarTriggerRef.current.contains(e.target)
+      const isPopover = popoverRef.current && popoverRef.current.contains(e.target)
+      if (!isTrigger && !isPopover) setAvatarPopoverOpen(false)
+    }
+    const onEsc = (e) => { if (e.key === 'Escape') setAvatarPopoverOpen(false) }
+    document.addEventListener('mousedown', onDocClick)
+    document.addEventListener('keydown', onEsc)
+    return () => {
+      window.removeEventListener('scroll', updatePos, true)
+      window.removeEventListener('resize', updatePos)
+      document.removeEventListener('mousedown', onDocClick)
+      document.removeEventListener('keydown', onEsc)
+    }
+  }, [avatarPopoverOpen])
+
+  const handleAvatarUpload = async (file) => {
+    if (!file) return false
+    if (file.size > 2 * 1024 * 1024) {
+      notificationOpen({ message: '图片不能超过 2MB', type: 'warning', position: 'topRight' })
+      return false
+    }
+    setAvatarUploading(true)
+    try {
+      const uid = user?.id || 'anon'
+      const ext = file.name.split('.').pop() || 'png'
+      const filePath = `${uid}/${Date.now()}.${ext}`
+      const { error: upErr } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true })
+      if (upErr) throw upErr
+      const { data: pubData } = supabase.storage.from('avatars').getPublicUrl(filePath)
+      const newUrl = pubData?.publicUrl || ''
+      const { error: updErr } = await supabase.auth.updateUser({ data: { avatar_url: newUrl } })
+      if (updErr) throw updErr
+      notificationOpen({ message: '头像已更新~', type: 'success', position: 'topRight' })
+      setAvatarPopoverOpen(false)
+    } catch (e) {
+      notificationOpen({ message: e.message || '头像更新失败', type: 'warning', position: 'topRight' })
+    } finally {
+      setAvatarUploading(false)
+    }
+    return false
+  }
 
   const scrollKey = (nav, tab) => `${nav}::${tab}`
   const isIntro = activeNav === INTRO_NAV
@@ -198,58 +260,6 @@ function App() {
     setAuthAvatarFile(null)
     if (authAvatarPreview) URL.revokeObjectURL(authAvatarPreview)
     setAuthAvatarPreview('')
-  }
-
-  useEffect(() => {
-    if (!avatarPopoverOpen) return
-    const onDocClick = (e) => {
-      if (avatarPopoverRef.current && !avatarPopoverRef.current.contains(e.target)) {
-        setAvatarPopoverOpen(false)
-      }
-    }
-    const onEsc = (e) => {
-      if (e.key === 'Escape') setAvatarPopoverOpen(false)
-    }
-    document.addEventListener('mousedown', onDocClick)
-    document.addEventListener('keydown', onEsc)
-    return () => {
-      document.removeEventListener('mousedown', onDocClick)
-      document.removeEventListener('keydown', onEsc)
-    }
-  }, [avatarPopoverOpen])
-
-  const handleAvatarUpload = async (file) => {
-    if (!file) return false
-    if (file.size > 2 * 1024 * 1024) {
-      notificationOpen({ message: '图片不能超过 2MB', type: 'warning', position: 'topRight' })
-      return false
-    }
-    setAvatarUploading(true)
-    try {
-      const uid = user?.id || 'anon'
-      const ext = file.name.split('.').pop() || 'png'
-      const filePath = `${uid}/${Date.now()}.${ext}`
-      const { error: upErr } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file, { upsert: true })
-      if (upErr) throw upErr
-
-      const { data: pubData } = supabase.storage.from('avatars').getPublicUrl(filePath)
-      const newUrl = pubData?.publicUrl || ''
-
-      const { error: updErr } = await supabase.auth.updateUser({
-        data: { avatar_url: newUrl },
-      })
-      if (updErr) throw updErr
-
-      notificationOpen({ message: '头像已更新~', type: 'success', position: 'topRight' })
-      setAvatarPopoverOpen(false)
-    } catch (e) {
-      notificationOpen({ message: e.message || '头像更新失败', type: 'warning', position: 'topRight' })
-    } finally {
-      setAvatarUploading(false)
-    }
-    return false
   }
 
   const handleDownload = async (card, e) => {
@@ -561,33 +571,15 @@ function App() {
               <div className="auth-buttons">
                 <div className="auth-user-chip">
                   <span className="auth-welcome">欢迎, {username} 🌸</span>
-                  <div className="avatar-popover-wrap" ref={avatarPopoverRef}>
-                    <Tooltip title="点击更换头像" placement="bottom">
-                      <div
-                        className="auth-user-avatar avatar-trigger"
-                        onClick={() => setAvatarPopoverOpen(!avatarPopoverOpen)}
-                      >
-                        {avatarUrl ? (
-                          <img src={avatarUrl} alt="me" />
-                        ) : (
-                          <img src={avatarImg} alt="me" />
-                        )}
-                      </div>
-                    </Tooltip>
-                    {avatarPopoverOpen && (
-                      <div className="avatar-popover">
-                        <div className="avatar-popover-title">更换头像</div>
-                        <Upload
-                          drag
-                          accept="image/*"
-                          maxCount={1}
-                          showUploadList={false}
-                          disabled={avatarUploading}
-                          beforeUpload={handleAvatarUpload}
-                          tip=""
-                        />
-                        {avatarUploading && <span className="gb-avatar-uploading">上传中...</span>}
-                      </div>
+                  <div
+                    ref={avatarTriggerRef}
+                    className="auth-user-avatar avatar-trigger"
+                    onClick={() => setAvatarPopoverOpen(prev => !prev)}
+                  >
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt="me" />
+                    ) : (
+                      <img src={avatarImg} alt="me" />
                     )}
                   </div>
                 </div>
@@ -964,6 +956,27 @@ function App() {
             </div>
           </div>
         </div>
+      )}
+
+      {avatarPopoverOpen && createPortal(
+        <div
+          ref={popoverRef}
+          className="avatar-popover"
+          style={{ top: popoverPos.top, right: popoverPos.right }}
+        >
+          <div className="avatar-popover-title">更换头像</div>
+          <Upload
+            drag
+            accept="image/*"
+            maxCount={1}
+            showUploadList={false}
+            disabled={avatarUploading}
+            beforeUpload={handleAvatarUpload}
+            tip=""
+          />
+          {avatarUploading && <span className="gb-avatar-uploading">上传中...</span>}
+        </div>,
+        document.body
       )}
 
       <Modal
