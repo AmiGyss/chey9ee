@@ -142,6 +142,7 @@ const navGroups = [
           { label: '负面', items: copywritingData.负面 },
           { label: '嘴硬', items: copywritingData.嘴硬 },
           { label: '乱回', items: copywritingData.乱回 },
+          { label: '恶心', items: copywritingData.恶心 },
           { label: '引用', renderType: 'copy-subgroup', items: copywritingData.引用 },
         ],
       },

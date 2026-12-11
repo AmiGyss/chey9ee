@@ -4,6 +4,7 @@ export const copywritingData = {
     { label: 'no', code: 'No!No!No!:(😭😭😭' },
     { label: '压制', code: '压制 手法 绝境 突破 自我 证明 巅峰 枷锁 答案 依赖 尽头 诠释 冷静 逆境 自信 打破 困局 质疑 逆转 极限 结果 终将 问鼎 冷静 挣脱 限制 领域 绝巅 过去 诀别 回忆 束缚 破镜 绝劣 细节 天赋' },
     { label: '害怕', code: '害怕 怯懦 惊慌 失措 发抖 绝望 痛苦 恐慌 心乱 意冷 神散 沉沦 窒息 崩塌 疲惫 煎熬 挣扎 无力 心寒 落寞 迷惘 沉默 枯竭 孤单 破碎 怅然 踌躇 彷徨 落空 失神 压抑 难捱 畏缩 游离 溃防 执念' },
+    { label: '不会', code: '我不会😭我不会😭我不会😭我不会😭😭😭😭😭😭😭' },
   ],
   求救: [
     { label: 'GAY', code: '░░█▀▀▀░░█▀▀█░░█░░░█░░ ░░█░▀█░░█▀▀█░░░▀█▀░░░ ░░████░░█░░█░░░░█░░░░' },
@@ -30,6 +31,9 @@ export const copywritingData = {
 乱回: [
     { label: '转转', code: '卡了？卡了我建议放转转app回收了，全国连锁，质量有保障，把旧的tee放在转转app就对了，工作人员上门回收，价格满意现场打钱，推荐你们 用转转就对了！' },
   ],
+  恶心: [
+    { label: '晕乎乎', code: '你不能骂我呀🥵你骂完我小脑袋晕乎乎的🤕然后呢我就会生气呀🤬然后我心里格外委屈☹️你不能这样对我😠要好好和我说话才行😋要要多夸夸我乖巧懂事给我准备好吃的东西那我肯定会安安分分好好听话🥰你要是欺负我我就会难过落泪心情变得很低落🤯你不能这么欺负我😭' },
+  ],
   引用: [
     { subGroup: '白大鹅', code: '2026-04-02 19:36:22 I chat/all: 白大鹅: 我特别好奇 为什么我把二段用了之后没有二段' },
     { subGroup: '白大鹅', code: '2026-10-19 02:37:04 I chat/all: MissedTee: 如果是大残唱lost river可接受' },
@@ -40,6 +44,8 @@ export const copywritingData = {
     { subGroup: '他大残', code: '2026-11-19 15:20:23 I chat/all: 他大残: 野子: 老公' },
     { subGroup: '他大残', code: '2026-11-19 17:07:44 I chat/all: 他大残: 主人不是严格控制我两的饮食了吗，怎么会胖呢' },
     { subGroup: '他大残', code: '2026-11-21 01:49:51 I chat/all: 他大残: 我好骚啊' },
+    { subGroup: '他大残', code: '2026-12-08 23:12:47 I chat/all: 他大残: 之前白大鹅都不穿裤子是因为在我这' },
+    { subGroup: '他大残', code: '2026-12-10 17:51:36 I chat/all: 他大残: 我是给' },
     { subGroup: '他大残', code: '他大残: (◍ゝω╹◍)✧' },
     { subGroup: '百事', code: '2026-10-21 03:49:24 I chat/all: lovePepsi: 我手感火热' },
     { subGroup: '百事', code: 'love_Pepsi :  香香软软的小残残蛋糕' },
@@ -48,10 +54,14 @@ export const copywritingData = {
     { subGroup: '焖派', code: '2026-11-29 20:05:40 I chat/all: Moon Pie: 他大残: 好菜' },
     { subGroup: '坨坨', code: '2026-10-19 21:47:36 I chat/all: 坨坨: 大餐出去开房了' },
     { subGroup: '坨坨', code: '2026-10-29 00:53:10 I chat/all: 坨坨: 大残拉臭臭了' },
+    { subGroup: '太七五', code: '2026-12-01 23:43:53 I chat/all: 太七五: 你看我吊吗' },
+    { subGroup: '太七五', code: '2026-12-07 14:12:02 I chat/all: 太七五: 菜逼' },
+    { subGroup: '太七五', code: '2026-12-07 15:12:17 I chat/all: 太七五: 他大残: 挂机犬' },
     { subGroup: '其它', code: '2026-10-17 19:06:50 I chat/all: Sao Pie: 我不会再给他大残好脸色' },
     { subGroup: '其它', code: '2026-10-29 20:02:59 I chat/all: 森屿: 他大残: 滚出去' },
-    { subGroup: '其它', code: '2026-12-01 23:43:53 I chat/all: 太七五: 你看我吊吗' },
     { subGroup: '其它', code: '2026-12-05 20:10:58 I chat/all: 野子: 他大餐菜得猪一样' },
     { subGroup: '其它', code: '2026-12-05 20:30:25 I chat/all: 野子: 叫妈妈' },
+    { subGroup: '其它', code: '2026-12-10 13:40:20 I chat/all: 梵高先生: 没错 我是梵高我爱他大残' },
+    { subGroup: '其它', code: '2026-12-11 16:18:28 I chat/all: 黄花的忧伤: 大残太重了！' },
   ],
 }

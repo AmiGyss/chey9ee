@@ -702,8 +702,9 @@ html.dark .auth-welcome {
   border: 2px solid #c4b89e;
   border-radius: 18px;
   box-shadow: 0 10px 28px rgba(61, 52, 40, 0.22);
-  z-index: 900;
+  z-index: 2147483647 !important;
   animation: avatarPopIn 0.18s ease-out;
+  isolation: isolate;
 }
 
 @keyframes avatarPopIn {
@@ -3299,6 +3300,89 @@ html.dark .gb-thread-divider {
   font-weight: 700;
   color: #7a5cff;
   flex-shrink: 0;
+}
+
+/* ============================================================
+   移动端响应式适配（<= 768px）
+   ============================================================ */
+@media (max-width: 768px) {
+
+  /* ---- Grid 卡片：强制一列 ---- */
+  .intro-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ---- 主标题大幅缩小 ---- */
+  .intro h1 {
+    font-size: 32px !important;
+  }
+  .intro-hero-title {
+    font-size: 36px !important;
+  }
+  .section-title {
+    font-size: 20px !important;
+  }
+  .guestbook-title {
+    font-size: 22px !important;
+  }
+
+  /* ---- auth 区域：只留头像 ---- */
+  .auth-welcome {
+    display: none !important;
+  }
+  .auth-buttons Button[type="text"],
+  .auth-buttons button {
+    display: none !important;
+  }
+  .auth-user-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0;
+  }
+
+  /* ---- 表格强制可横向滚动 ---- */
+  .table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-wrap-group.console-tables .table-block {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* ---- 留言板表单 ---- */
+  .guestbook-form {
+    padding: 14px !important;
+  }
+
+  /* ---- 弹窗/抽屉内边距缩小 ---- */
+  .mobile-sidebar .nav-group-items {
+    max-height: none !important;
+  }
+}
+
+/* ============================================================
+   平板端响应式适配（769px - 1024px）
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1024px) {
+
+  /* ---- Grid 卡片：两列（保持） ---- */
+  .intro-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* ---- 主标题适当缩小 ---- */
+  .intro h1 {
+    font-size: 40px !important;
+  }
+  .intro-hero-title {
+    font-size: 42px !important;
+  }
+
+  /* ---- 表格允许滚动 ---- */
+  .table-wrap {
+    overflow-x: auto;
+  }
 }
 
 html.dark .gb-reply-name {
